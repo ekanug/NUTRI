@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0D9488" id="meta-theme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>NUTRI — Banu &amp; Putri (Asisten Diet, Ibadah &amp; Gizi Klinik)</title>
+<style>
+:root {
+  --primary: #0D9488;
+  --primary-dark: #0F766E;
+  --primary-soft: rgba(13, 148, 136, 0.12);
+  --coral: #F97316;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F5F9;
+  --text: #0F172A;
+  --muted: #475569;
+  --border: #E2E8F0;
+  --shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+  --radius: 16px;
+  --rail-w: 64px;
+}
+html.dark {
+  --bg: #0B1120;
+  --surface: #151F32;
+  --surface-alt: #1E293B;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --border: #2B394F;
+  --shadow: 0 6px 22px -4px rgba(0, 0, 0, 0.45);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; max-width: 100%; }
+html, body {
+  width: 100%;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* SLIM DESKTOP RAIL SIDEBAR (64px default, 210px expanded) */
+.rail {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--rail-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: none;
+  flex-direction: column;
+  z-index: 40;
+  transition: width 0.2s ease;
+  overflow: visible;
+}
+.rail.expanded { width: 210px; }
+@media (min-width: 900px) {
+  .rail { display: flex; }
+  .main-wrap { margin-left: var(--rail-w); transition: margin-left 0.2s ease; }
+  .rail.expanded ~ .main-wrap { margin-left: 210px; }
+  .mob-top, .mob-bot { display: none !important; }
+  .main-inner { padding: 20px 28px 48px; }
+}
+.rail-head {
+  height: 58px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.rail.expanded .rail-head { justify-content: space-between; padding: 0 14px; }
+.rail-list {
+  flex: 1;
+  padding: 8px 6px;
+  display: flex; flex-direction: column; gap: 4px;
+  overflow-y: auto;
+  overflow-x: visible;
+}
+.rail-item {
+  position: relative;
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  display: flex; align-items: center; justify-content: center; gap: 11px;
+  padding: 0 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+}
+.rail.expanded .rail-item { justify-content: flex-start; padding: 0 12px; }
+.rail-item:hover { background: var(--surface-alt); color: var(--text); }
+.rail-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+.rail-lbl { display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail.expanded .rail-lbl { display: inline; }
+.rail:not(.expanded) .rail-item:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 56px; top: 50%; transform: translateY(-50%);
+  background: #0F172A; color: #FFFFFF;
+  padding: 5px 10px; border-radius: 8px;
+  font-size: 0.74rem; font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  pointer-events: none;
+  z-index: 90;
+}
+.rail-foot {
+  padding: 8px 6px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+/* MOBILE COMPACT TOP BAR (52px) & SLIM BOTTOM BAR (54px) */
+.mob-top {
+  position: sticky; top: 0; z-index: 35;
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mob-bot {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+  height: 54px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.mob-bot button {
+  background: none; border: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.mob-bot button.active { color: var(--primary); }
+
+/* MAIN CONTAINER & LAYOUT UTILITIES */
+.main-wrap { min-width: 0; width: 100%; }
+.main-inner { width: 100%; max-width: 1180px; margin: 0 auto; padding: 14px 14px 76px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack-sm { display: flex; flex-direction: column; gap: 9px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row-wrap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr; gap: 11px; }
+.grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 680px) {
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* CARDS, HERO & TYPOGRAPHY */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.nutri-banner {
+  background: linear-gradient(135deg, #0F172A 0%, var(--primary-dark) 58%, var(--primary) 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.02rem; font-weight: 800; }
+h3 { font-size: 0.92rem; font-weight: 700; }
+.muted { color: var(--muted); }
+.xs { font-size: 0.75rem; }
+.sm { font-size: 0.85rem; }
+.bold { font-weight: 700; }
+
+/* BUTTONS, INPUTS, CHIPS & TABS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 10px;
+  font-size: 0.78rem; font-weight: 700;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-soft { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.btn-alt { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+.btn-danger { background: #E11D48; color: #fff; }
+.btn-yt { background: #DC2626; color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 0.73rem; border-radius: 8px; }
+input, select, textarea {
+  width: 100%; padding: 8px 11px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 0.82rem; font-family: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+label.lbl { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 700; }
+.b-pri { background: var(--primary-soft); color: var(--primary); }
+.b-alt { background: var(--surface-alt); color: var(--muted); }
+.b-coral { background: rgba(249, 115, 22, 0.15); color: #EA580C; }
+.b-pink { background: rgba(219, 39, 119, 0.15); color: #DB2777; }
+.chip {
+  padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer;
+}
+.chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.subtabs {
+  display: flex; gap: 5px; overflow-x: auto; padding: 4px;
+  background: var(--surface-alt); border-radius: 11px; border: 1px solid var(--border);
+}
+.subtab {
+  padding: 6px 11px; border-radius: 8px; border: none; background: transparent;
+  color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.subtab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.track { width: 100%; height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.35s ease; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* MODALS & DRAWERS */
+.backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 70; }
+.backdrop.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 18px; }
+.drawer-side {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 250px;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 14px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+th { color: var(--muted); font-weight: 700; }
+.switch { width: 40px; height: 22px; border-radius: 999px; background: #CBD5E1; border: none; position: relative; cursor: pointer; flex-shrink: 0; }
+.switch.on { background: var(--primary); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: 0.18s; }
+.switch.on::after { left: 21px; }
+@keyframes pulseBar { 0%,100% { height: 10px; } 50% { height: 34px; } }
+.wbar { width: 5px; height: 12px; border-radius: 999px; background: #5EEAD4; }
+.speaking .wbar { animation: pulseBar 0.6s infinite ease-in-out; }
+.speaking .wbar:nth-child(2) { animation-delay: 0.12s; }
+.speaking .wbar:nth-child(3) { animation-delay: 0.24s; }
+.speaking .wbar:nth-child(4) { animation-delay: 0.36s; }
+#toast { position: fixed; top: 12px; right: 12px; z-index: 95; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.toast-msg { background: #0F172A; color: #fff; padding: 9px 13px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; border-left: 4px solid var(--primary); }
+</style>
+<script>
+if (localStorage.getItem('nutri_dark') === '1') document.documentElement.classList.add('dark');
+</script>
+</head>
+<body>
+
+<!-- SVG MASCOT & ICON DEFINITIONS -->
+<svg width="0" height="0" style="position:absolute;visibility:hidden;">
+  <defs>
+    <!-- BANU: Fitness, Bulking & Energy Mascot -->
+    <g id="svg-banu" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/>
+      <!-- Body / Sporty Jersey -->
+      <path d="M24 90 C26 70, 74 70, 76 90 Z" fill="#0D9488"/>
+      <path d="M42 71 L50 82 L58 71 Z" fill="#FFFFFF"/>
+      <!-- Neck & Head -->
+      <rect x="44" y="58" width="12" height="14" rx="5" fill="#FDBA74"/>
+      <circle cx="50" cy="42" r="20" fill="#FED7AA"/>
+      <!-- Hair & Sporty Headband -->
+      <path d="M30 38 C30 20, 70 20, 70 38 C66 28, 34 28, 30 38 Z" fill="#1E293B"/>
+      <rect x="30" y="31" width="40" height="6" rx="3" fill="#0284C7"/>
+      <!-- Friendly Eyes & Smile -->
+      <circle cx="43" cy="43" r="2.5" fill="#0F172A"/>
+      <circle cx="57" cy="43" r="2.5" fill="#0F172A"/>
+      <path d="M43 50 Q50 56 57 50" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Mini Dumbbell -->
+      <rect x="14" y="64" width="22" height="4" rx="2" fill="#334155"/>
+      <rect x="12" y="59" width="5" height="14" rx="2" fill="#0284C7"/>
+      <rect x="33" y="59" width="5" height="14" rx="2" fill="#0284C7"/>
+    </g>
+
+    <!-- PUTRI: Clinical Nutrition, Macro & Cycle Care Mascot -->
+    <g id="svg-putri" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#FFEDD5" stroke="#F97316" stroke-width="3"/>
+      <!-- Hair Back -->
+      <path d="M27 42 C25 68, 75 68, 73 42 C73 20, 27 20, 27 42 Z" fill="#334155"/>
+      <!-- Clinical Coat -->
+      <path d="M24 90 C26 70, 74 70, 76 90 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+      <path d="M43 71 L50 83 L57 71 Z" fill="#F97316"/>
+      <!-- Neck & Face -->
+      <rect x="45" y="58" width="10" height="13" rx="4" fill="#FDBA74"/>
+      <circle cx="50" cy="43" r="19" fill="#FED7AA"/>
+      <!-- Bangs & Hair Ribbon -->
+      <path d="M31 39 C34 26, 66 26, 69 39 C62 32, 38 32, 31 39 Z" fill="#1E293B"/>
+      <circle cx="67" cy="27" r="5" fill="#F97316"/>
+      <!-- Smart Glasses & Warm Smile -->
+      <circle cx="43" cy="43" r="5" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+      <circle cx="57" cy="43" r="5" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+      <line x1="48" y1="43" x2="52" y2="43" stroke="#0F172A" stroke-width="1.8"/>
+      <circle cx="43" cy="43" r="2" fill="#0F172A"/>
+      <circle cx="57" cy="43" r="2" fill="#0F172A"/>
+      <path d="M44 51 Q50 56 56 51" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round"/>
+      <!-- Nutrition Leaf / Clipboard Badge -->
+      <path d="M72 64 C82 58, 86 68, 76 74 C70 76, 69 68, 72 64 Z" fill="#10B981"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 3-STEP ONBOARDING MODAL -->
+<div id="ob-modal" class="backdrop" style="z-index:85;">
+  <div class="modal stack-sm">
+    <div class="between">
+      <div class="row">
+        <svg width="36" height="36"><use href="#svg-banu"/></svg>
+        <svg width="36" height="36" style="margin-left:-10px;"><use href="#svg-putri"/></svg>
+        <div><span class="badge b-pri">NUTRI • BANU &amp; PUTRI (MIT)</span><h2 id="ob-title">Langkah 1/3: Profil &amp; Target</h2></div>
+      </div>
+      <button onclick="quickFillDemo()" class="btn btn-soft btn-sm">Isi Cepat Contoh</button>
+    </div>
+
+    <div id="ob-s1" class="stack-sm">
+      <div class="grid-2">
+        <div><label class="lbl">Nama Panggilan</label><input id="ob-name" placeholder="Contoh: Raka / Nisa"></div>
+        <div><label class="lbl">Gender</label><select id="ob-gender"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+      </div>
+      <div class="grid-3">
+        <div><label class="lbl">Usia (Th)</label><input type="number" id="ob-age" value="20"></div>
+        <div><label class="lbl">Aktivitas</label>
+          <select id="ob-act">
+            <option value="1.2">Jarang Olahraga</option>
+            <option value="1.375" selected>Ringan (1-3x/mgg)</option>
+            <option value="1.55">Sedang (3-5x/mgg)</option>
+            <option value="1.725">Berat (6-7x/mgg)</option>
+          </select>
+        </div>
+        <div><label class="lbl">Tujuan Diet</label>
+          <select id="ob-goal">
+            <option value="bulking">Menambah BB (Bulking)</option>
+            <option value="cutting">Menurunkan BB (Cutting)</option>
+            <option value="maintain">Menjaga BB (Maintain)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div><label class="lbl">BB Awal (kg)</label><input type="number" step="0.1" id="ob-bbs" value="44"></div>
+        <div><label class="lbl">BB Target (kg)</label><input type="number" step="0.1" id="ob-bbg" value="65"></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="lbl">TB Awal (cm)</label><input type="number" step="0.1" id="ob-tbs" value="165"></div>
+        <div><label class="lbl">TB Target (cm)</label><input type="number" step="0.1" id="ob-tbg" value="170"></div>
+      </div>
+      <button onclick="obStep(2)" class="btn btn-primary" style="width:100%;">Lanjut ke Langkah 2 →</button>
+    </div>
+
+    <div id="ob-s2" class="stack-sm" style="display:none;">
+      <div class="grid-2">
+        <div><label class="lbl">Frekuensi Makan / Hari</label>
+          <select id="ob-freq"><option value="2">2x Sehari</option><option value="3">3x Sehari</option><option value="4" selected>4x Sehari</option><option value="5">5x Sehari</option><option value="6">6x Sehari</option></select>
+        </div>
+        <div><label class="lbl">Anggaran Makan / Bulan (Rp)</label><input type="number" id="ob-budget" value="500000"></div>
+      </div>
+      <div><label class="lbl">Bahan Makanan Tersedia (Klik untuk pilih):</label><div id="ob-ings" class="row-wrap"></div></div>
+      <div><label class="lbl">Alat Masak Tersedia:</label><div id="ob-tools" class="row-wrap"></div></div>
+      <div class="grid-2">
+        <button onclick="obStep(1)" class="btn btn-alt">← Kembali</button>
+        <button onclick="obStep(3)" class="btn btn-primary">Lanjut ke Langkah 3 →</button>
+      </div>
+    </div>
+
+    <div id="ob-s3" class="stack-sm" style="display:none;">
+      <div style="background:var(--surface-alt);padding:12px;border-radius:12px;" class="xs">
+        <b>Opsional — Hubungkan Gemini AI Real-Time:</b><br>
+        Tempel Gemini API Key gratis dari <code>aistudio.google.com</code> di bawah (atau kosongkan dulu — Banu &amp; Putri tetap jalan 100% offline!).
+      </div>
+      <div><label class="lbl">Gemini API Key (Opsional)</label><input type="password" id="ob-key" placeholder="AIzaSy..."></div>
+      <div class="grid-2">
+        <button onclick="obStep(2)" class="btn btn-alt">← Kembali</button>
+        <button onclick="finishOnboarding()" class="btn btn-primary">Mulai Gunakan NUTRI ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIM DESKTOP ICON-RAIL SIDEBAR (64px) -->
+<aside id="rail" class="rail">
+  <div class="rail-head">
+    <div class="row" style="gap:8px;overflow:hidden;">
+      <svg width="32" height="32" style="flex-shrink:0;"><use href="#svg-banu"/></svg>
+      <span class="rail-lbl bold sm">NUTRI OS</span>
+    </div>
+    <button onclick="toggleRail()" class="btn btn-alt btn-sm" style="padding:4px 7px;" title="Perluas/Perkecil Menu">⇄</button>
+  </div>
+  <nav id="rail-nav" class="rail-list"></nav>
+  <div class="rail-foot">
+    <button onclick="toggleDark()" class="rail-item" data-tip="Mode Gelap / Terang">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span class="rail-lbl">Mode Gelap</span>
+    </button>
+    <button onclick="exportOfflineHTML()" class="rail-item" data-tip="Unduh Aplikasi Offline (.html)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="rail-lbl">Simpan Offline</span>
+    </button>
+  </div>
+</aside>
+
+<!-- MOBILE SLIDE-OVER DRAWER -->
+<div id="mob-drawer" class="backdrop" onclick="if(event.target===this)closeModal('mob-drawer')">
+  <div class="drawer-side">
+    <div class="between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">
+      <div class="row">
+        <svg width="30" height="30"><use href="#svg-banu"/></svg>
+        <svg width="30" height="30" style="margin-left:-8px;"><use href="#svg-putri"/></svg>
+        <span class="bold sm">NUTRI Menu</span>
+      </div>
+      <button onclick="closeModal('mob-drawer')" class="btn btn-alt btn-sm">✕</button>
+    </div>
+    <div id="drawer-links" class="stack-sm" style="margin-top:6px;"></div>
+    <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);" class="stack-sm">
+      <button onclick="toggleDark()" class="btn btn-alt btn-sm">Mode Gelap / Terang</button>
+      <button onclick="exportOfflineHTML()" class="btn btn-soft btn-sm">Unduh Offline (.html)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT WRAPPER -->
+<div class="main-wrap">
+  <!-- MOBILE TOP BAR (52px) -->
+  <header class="mob-top">
+    <div class="row" style="gap:7px;">
+      <button onclick="openModal('mob-drawer')" class="btn btn-alt btn-sm" style="padding:5px 9px;font-size:15px;">☰</button>
+      <svg width="28" height="28"><use href="#svg-banu"/></svg>
+      <svg width="28" height="28" style="margin-left:-10px;"><use href="#svg-putri"/></svg>
+      <span class="bold sm">NUTRI</span>
+      <span id="net-mob" class="badge b-pri" style="font-size:10px;padding:1px 6px;">Offline Ready</span>
+    </div>
+    <div class="row" style="gap:5px;">
+      <button onclick="openVcModal('duo')" class="btn btn-primary btn-sm">Call AI</button>
+      <button onclick="toggleDark()" class="btn btn-alt btn-sm">Tema</button>
+    </div>
+  </header>
+
+  <main class="main-inner">
+
+    <!-- 1. BERANDA (DASHBOARD UTAMA) -->
+    <section id="view-beranda" class="view active stack">
+      <!-- NUTRI (BANU & PUTRI) COMPACT INTERACTIVE MASCOT BANNER -->
+      <div id="nutri-card" class="nutri-banner">
+        <div class="between" style="align-items:flex-start;">
+          <div class="row" style="gap:12px;flex:1;min-width:240px;">
+            <div style="display:flex;flex-shrink:0;">
+              <svg width="54" height="54" style="cursor:pointer;" onclick="switchMascotTip('banu')"><use href="#svg-banu"/></svg>
+              <svg width="54" height="54" style="margin-left:-14px;cursor:pointer;" onclick="switchMascotTip('putri')"><use href="#svg-putri"/></svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="row-wrap">
+                <span class="badge" style="background:rgba(255,255,255,0.18);color:#99F6E4;">NUTRI = baNU + puTRI</span>
+                <span id="live-clock" class="xs bold" style="color:#FDE68A;">00:00:00 WIB</span>
+              </div>
+              <div id="nutri-greet" class="bold sm" style="margin-top:3px;">Halo! Banu &amp; Putri siap menemani dietmu hari ini.</div>
+              <p id="nutri-bubble" class="xs" style="color:#E2E8F0;margin-top:2px;">Klik Banu untuk tips latihan &amp; energi, atau klik Putri untuk tips makro, zat besi &amp; hidrasi!</p>
+            </div>
+          </div>
+          <div class="row-wrap">
+            <button onclick="openVcModal('duo')" class="btn btn-sm" style="background:#FFFFFF;color:#0F172A;">Voice Call</button>
+            <button onclick="goTab('ai')" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFFFFF;">Chat AI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEMALE CYCLE ALERT (ONLY IF FEMALE) -->
+      <div id="haid-alert" class="card" style="display:none;border-left:4px solid #DB2777;">
+        <div class="between">
+          <div><span class="badge b-pink">Putri • Pemantau Siklus Haid</span><h3 id="haid-alert-t" style="margin-top:3px;">Hari ke-1</h3><p id="haid-alert-d" class="xs muted"></p></div>
+          <button onclick="goTab('olahraga');setOlSub('haid')" class="btn btn-alt btn-sm">Kelola Siklus</button>
+        </div>
+      </div>
+
+      <!-- 4 CLEAN KPI SUMMARY CARDS -->
+      <div class="grid-4">
+        <div class="card row" style="gap:10px;">
+          <svg width="52" height="52" viewBox="0 0 36 36" style="flex-shrink:0;">
+            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--surface-alt)" stroke-width="3.4"/>
+            <path id="cal-ring" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--primary)" stroke-width="3.4" stroke-linecap="round"/>
+            <text id="cal-ring-txt" x="18" y="20.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--text)">0%</text>
+          </svg>
+          <div style="min-width:0;">
+            <div class="xs muted bold">KALORI HARI INI</div>
+            <div id="kpi-cal" class="bold sm">0 / 2500</div>
+            <div id="kpi-macro" class="xs muted">P:0g K:0g L:0g</div>
+          </div>
+        </div>
+
+        <div class="card stack-sm" style="gap:5px;">
+          <div class="between"><span class="xs muted bold">BERAT &amp; IMT</span><span id="kpi-bmi" class="badge b-pri">IMT --</span></div>
+          <div id="kpi-bb" class="bold sm">44 → 44 → 65 kg</div>
+          <div class="track"><div id="kpi-bb-bar" class="fill" style="width:0%;"></div></div>
+          <div id="kpi-ideal" class="xs muted">Ideal Broca: -- kg</div>
+        </div>
+
+        <div class="card stack-sm" style="gap:5px;">
+          <div class="xs muted bold">ANGGARAN MAKAN</div>
+          <div id="kpi-money" class="bold sm" style="color:var(--primary);">Sisa Rp16.560/hr</div>
+          <div id="kpi-budget-m" class="xs muted">Bulanan: Rp500.000</div>
+          <button onclick="goTab('makan');setMakanSub('snack')" class="btn btn-soft btn-sm" style="margin-top:2px;">Cek Izin Jajan</button>
+        </div>
+
+        <div class="card stack-sm" style="gap:5px;">
+          <div class="between"><span class="xs muted bold">JADWAL BERIKUTNYA</span><span id="nxt-cd" class="badge b-coral">--</span></div>
+          <div id="nxt-title" class="bold sm">Memuat...</div>
+          <div id="nxt-sub" class="xs muted">--:-- WIB</div>
+        </div>
+      </div>
+
+      <!-- HYDRATION & DAILY CHECKLISTS -->
+      <div class="grid-2">
+        <div class="card stack-sm">
+          <div class="between">
+            <h3>Jadwal Makan Hari Ini</h3>
+            <div class="row" style="gap:5px;">
+              <span class="xs muted">Air: <b id="w-cnt">0</b>/8</span>
+              <button onclick="addWater(-1)" class="btn btn-alt btn-sm">-1</button>
+              <button onclick="addWater(1)" class="btn btn-primary btn-sm">+1 Gelas</button>
+            </div>
+          </div>
+          <div id="dash-meals" class="stack-sm" style="gap:6px;"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="between"><h3>Ibadah Sholat 5 Waktu</h3><button onclick="resetToday()" class="btn btn-alt btn-sm">Reset Hari Ini</button></div>
+          <div id="dash-sholat" class="row-wrap"></div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;" class="row-wrap">
+            <button onclick="exportICS()" class="btn btn-soft btn-sm">Sync Google Calendar (.ics)</button>
+            <button onclick="goTab('belajar')" class="btn btn-alt btn-sm">Menu Belajar Gizi</button>
+            <button onclick="goTab('profil')" class="btn btn-alt btn-sm">Panduan API &amp; APK</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. JADWAL MAKAN, KALKULATOR & SCAN KAMERA -->
+    <section id="view-makan" class="view stack">
+      <div class="between">
+        <div><h1>Jadwal Makan, Kalkulator &amp; Scan Gizi</h1><p class="xs muted">Menu adaptif bahan &amp; alat masak, kalkulator kemasan/TKPI, foto makanan &amp; tips jajan</p></div>
+        <button onclick="openModal('modal-food')" class="btn btn-primary btn-sm">+ Catat Bebas</button>
+      </div>
+      <div class="subtabs">
+        <button id="ms-sched" onclick="setMakanSub('sched')" class="subtab active">1. Jadwal &amp; Bahan</button>
+        <button id="ms-calc" onclick="setMakanSub('calc')" class="subtab">2. Kalkulator Gizi</button>
+        <button id="ms-cam" onclick="setMakanSub('cam')" class="subtab">3. Scan Foto / Kamera</button>
+        <button id="ms-snack" onclick="setMakanSub('snack')" class="subtab">4. Panduan Jajan</button>
+      </div>
+
+      <div id="mp-sched" class="stack">
+        <div class="card stack-sm">
+          <div class="between"><h3>Bahan, Alat Masak &amp; Frekuensi</h3><button onclick="buildMeals(true)" class="btn btn-primary btn-sm">Acak Menu Anti-Bosan</button></div>
+          <div class="grid-3">
+            <div><label class="lbl">Frekuensi Makan</label>
+              <select id="m-freq" onchange="S.mealFreq=Number(this.value);buildMeals(true)">
+                <option value="2">2x Sehari</option><option value="3">3x Sehari</option><option value="4">4x Sehari</option><option value="5">5x Sehari</option><option value="6">6x Sehari</option>
+              </select>
+            </div>
+            <div><label class="lbl">Mode Nutrisi Haid</label>
+              <select id="m-haid" onchange="buildMeals(false)"><option value="auto">Otomatis</option><option value="on">Tinggi Zat Besi</option><option value="off">Reguler</option></select>
+            </div>
+            <div><label class="lbl">Tambah Bahan</label>
+              <div class="row" style="gap:5px;"><input id="new-ing" placeholder="Ikan / Ubi / Ayam"><button onclick="addIng()" class="btn btn-alt btn-sm">+</button></div>
+            </div>
+          </div>
+          <div><label class="lbl">Bahan Tersedia:</label><div id="ing-chips" class="row-wrap"></div></div>
+          <div><label class="lbl">Alat Masak:</label><div id="tool-chips" class="row-wrap"></div></div>
+        </div>
+        <div id="meals-grid" class="grid-2"></div>
+        <div class="card stack-sm"><div class="between"><h3>Log Tambahan Hari Ini</h3><span id="ext-cnt" class="badge b-pri">0 item</span></div><div id="ext-list" class="stack-sm"></div></div>
+        <div class="card stack-sm"><h3>Rotasi Menu 7 Hari Anti-Bosan</h3><div id="week-rot" class="grid-2"></div></div>
+      </div>
+
+      <div id="mp-calc" class="stack" style="display:none;">
+        <div class="grid-2">
+          <div class="card stack-sm">
+            <h3>Kalkulator Gizi Makanan / Minuman Kemasan</h3>
+            <div class="grid-2">
+              <div><label class="lbl">Nama Produk</label><input id="pk-name" value="Susu UHT / Mi / Snack" oninput="calcPkg()"></div>
+              <div><label class="lbl">Preset Cepat</label>
+                <select onchange="loadPkgPreset(this.value)">
+                  <option value="">-- Pilih Preset --</option>
+                  <option value="indomie">Indomie Goreng (1 bks)</option>
+                  <option value="uht">Susu UHT 250ml</option>
+                  <option value="teh">Teh Botol 350ml</option>
+                  <option value="kopi">Kopi Susu 200ml</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div><label class="lbl">Porsi Dimakan</label><input type="number" step="0.25" id="pk-eat" value="1" oninput="calcPkg()"></div>
+              <div><label class="lbl">Kalori / Saji</label><input type="number" id="pk-cal" value="160" oninput="calcPkg()"></div>
+              <div><label class="lbl">Harga (Rp)</label><input type="number" id="pk-prc" value="5000"></div>
+            </div>
+            <div class="grid-4">
+              <div><label class="lbl">Protein (g)</label><input type="number" step="0.1" id="pk-pro" value="8" oninput="calcPkg()"></div>
+              <div><label class="lbl">Karbo (g)</label><input type="number" step="0.1" id="pk-carb" value="12" oninput="calcPkg()"></div>
+              <div><label class="lbl">Lemak (g)</label><input type="number" step="0.1" id="pk-fat" value="9" oninput="calcPkg()"></div>
+              <div><label class="lbl">Gula (g)</label><input type="number" step="0.1" id="pk-sug" value="10" oninput="calcPkg()"></div>
+            </div>
+            <div id="pk-res" style="background:var(--surface-alt);padding:10px;border-radius:10px;" class="xs bold">160 kkal</div>
+            <button onclick="logPkg()" class="btn btn-primary">Simpan ke Jurnal Makan</button>
+          </div>
+          <div class="card stack-sm">
+            <h3>Kalkulator Bahan Pangan (Database TKPI)</h3>
+            <div class="grid-2">
+              <div><label class="lbl">Cari Bahan</label><input id="tkpi-q" oninput="renderTkpiCalc()" placeholder="Nasi, telur, tempe..."></div>
+              <div><label class="lbl">Berat (gram)</label><input type="number" id="tkpi-gram" value="100" oninput="renderTkpiCalc()"></div>
+            </div>
+            <div id="tkpi-calc-list" class="stack-sm" style="max-height:290px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mp-cam" class="stack" style="display:none;">
+        <div class="card stack-sm">
+          <div class="between">
+            <div><h3>Analisis Foto Makanan &amp; Kemasan (Putri AI Vision)</h3><p class="xs muted">Ambil foto makanan atau label gizi untuk dihitung otomatis</p></div>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">Buka Kamera / Galeri<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhoto(event)"></label>
+          </div>
+          <div class="grid-2">
+            <div style="background:#0F172A;border-radius:12px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <img id="food-preview-img" alt="Preview" style="max-width:100%;max-height:230px;display:none;">
+              <span id="food-preview-ph" class="xs" style="color:#94A3B8;">Belum ada foto dipilih</span>
+            </div>
+            <div class="stack-sm">
+              <div id="photo-ai-result" style="background:var(--surface-alt);padding:11px;border-radius:11px;min-height:120px;" class="xs">Pilih foto makanan atau label kemasan untuk dianalisis oleh Putri AI.</div>
+              <div class="row-wrap">
+                <button onclick="quickPhotoLog('Nasi + Telur + Tempe',560,24,72,20,6000)" class="btn btn-alt btn-sm">+ Log Nasi Telur Tempe</button>
+                <button onclick="quickPhotoLog('Produk Kemasan',220,6,30,8,5000)" class="btn btn-alt btn-sm">+ Log Kemasan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mp-snack" class="stack" style="display:none;"><div id="snack-guide-box" class="stack"></div></div>
+    </section>
+
+    <!-- 3. OLAHRAGA, POSTUR & SIKLUS HAID -->
+    <section id="view-olahraga" class="view stack">
+      <div class="between">
+        <div><h1>Olahraga, Postur &amp; Kesehatan</h1><p class="xs muted">Program latihan bersama Banu &amp; pemantau siklus haid bersama Putri</p></div>
+        <div class="subtabs">
+          <button id="os-wo" onclick="setOlSub('wo')" class="subtab active">Latihan &amp; Tinggi Badan</button>
+          <button id="os-haid" onclick="setOlSub('haid')" class="subtab">Siklus Haid Wanita</button>
+        </div>
+      </div>
+
+      <div id="op-wo" class="stack">
+        <div class="nutri-banner">
+          <div class="between">
+            <div class="row">
+              <svg width="46" height="46"><use href="#svg-banu"/></svg>
+              <div>
+                <div class="xs bold" style="color:#99F6E4;">BANU • TIMER LATIHAN &amp; ISTIRAHAT</div>
+                <div id="wo-clk" style="font-size:1.9rem;font-weight:900;">00:30</div>
+                <div id="wo-lbl" class="xs" style="color:#E2E8F0;">Siap untuk Dead Hang / Plank / Istirahat</div>
+              </div>
+            </div>
+            <div class="stack-sm" style="align-items:flex-end;">
+              <div class="row-wrap">
+                <button onclick="setWoT(30,'Tahan 30 Detik')" class="btn btn-alt btn-sm">30d</button>
+                <button onclick="setWoT(45,'Tahan 45 Detik')" class="btn btn-alt btn-sm">45d</button>
+                <button onclick="setWoT(60,'Istirahat 60 Detik')" class="btn btn-alt btn-sm">60d</button>
+              </div>
+              <div class="row" style="gap:5px;">
+                <button id="wo-btn" onclick="toggleWoT()" class="btn btn-primary btn-sm">Mulai</button>
+                <button onclick="resetWoT()" class="btn btn-alt btn-sm">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card between">
+          <div class="row">
+            <select id="wo-g-ov" onchange="renderOlahraga()" style="width:auto;"><option value="profile">Ikuti Gender Profil</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
+            <a href="https://www.youtube.com/results?search_query=tutorial+olahraga+di+rumah+tanpa+alat+indonesia" target="_blank" rel="noopener" class="btn btn-yt btn-sm">YouTube.com</a>
+          </div>
+          <label class="btn btn-alt btn-sm" style="cursor:pointer;">Video File Manager<input type="file" accept="video/*" style="display:none;" onchange="loadLocalVid(event)"></label>
+        </div>
+        <video id="wo-vid" controls playsinline style="width:100%;max-height:220px;border-radius:12px;display:none;background:#000;"></video>
+        <div id="wo-days" class="row" style="overflow-x:auto;"></div>
+        <div id="wo-list" class="card stack-sm"></div>
+      </div>
+
+      <div id="op-haid" class="stack" style="display:none;">
+        <div class="card stack-sm">
+          <div class="row"><svg width="42" height="42"><use href="#svg-putri"/></svg><div><h3>Putri • Pelacak Siklus Haid &amp; Nutrisi Zat Besi</h3><p class="xs muted">Menyesuaikan kebutuhan zat besi, magnesium &amp; intensitas latihan</p></div></div>
+          <div class="grid-3">
+            <div><label class="lbl">Hari Pertama Haid Terakhir</label><input type="date" id="hd-d" onchange="saveHaid()"></div>
+            <div><label class="lbl">Panjang Siklus (hari)</label><input type="number" id="hd-c" value="28" onchange="saveHaid()"></div>
+            <div><label class="lbl">Lama Haid (hari)</label><input type="number" id="hd-l" value="5" onchange="saveHaid()"></div>
+          </div>
+          <div id="hd-box" style="background:rgba(219,39,119,0.1);padding:12px;border-radius:11px;"></div>
+          <button onclick="document.getElementById('m-haid').value='on';buildMeals(true);goTab('makan');" class="btn btn-primary btn-sm">Aktifkan Menu Tinggi Zat Besi &amp; Folat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ALARM, CATATAN & KEUANGAN -->
+    <section id="view-jadwal" class="view stack">
+      <div><h1>Alarm, Catatan &amp; Keuangan Diet</h1><p class="xs muted">Alarm audio lokal File Manager, sync Google Calendar (.ics) &amp; pembukuan anggaran makan</p></div>
+      <div class="subtabs">
+        <button id="js-alarm" onclick="setJadwalSub('alarm')" class="subtab active">Alarm &amp; Kalender</button>
+        <button id="js-note" onclick="setJadwalSub('note')" class="subtab">Pengingat &amp; Catatan</button>
+        <button id="js-fin" onclick="setJadwalSub('fin')" class="subtab">Keuangan Makan</button>
+      </div>
+      <div id="jp-alarm" class="stack">
+        <div class="card between">
+          <div><h3>Nada Alarm &amp; File Manager Lokal</h3><p id="al-tone-lbl" class="xs muted">Nada aktif: Nada Bawaan Offline</p></div>
+          <div class="row-wrap">
+            <label class="btn btn-alt btn-sm" style="cursor:pointer;">Audio HP/PC<input type="file" accept="audio/*" style="display:none;" onchange="pickAlarmAudio(event)"></label>
+            <button onclick="ringSound(true)" class="btn btn-primary btn-sm">Tes Bunyi</button>
+            <button onclick="exportICS()" class="btn btn-soft btn-sm">Export .ics</button>
+            <button onclick="openModal('modal-alarm')" class="btn btn-alt btn-sm">+ Alarm</button>
+          </div>
+          <audio id="al-audio" preload="auto"></audio>
+        </div>
+        <div id="alarms-grid" class="grid-2"></div>
+      </div>
+      <div id="jp-note" class="stack" style="display:none;">
+        <div class="card stack-sm"><div class="between"><h3>Pengingat Harian</h3><button onclick="addQuickRem()" class="btn btn-primary btn-sm">+ Pengingat</button></div><div id="rem-list" class="stack-sm"></div></div>
+        <div class="card stack-sm"><div class="between"><h3>Catatan &amp; Tugas</h3><button onclick="addQuickNote()" class="btn btn-primary btn-sm">+ Catatan</button></div><div id="note-list" class="grid-2"></div></div>
+      </div>
+      <div id="jp-fin" class="stack" style="display:none;">
+        <div class="grid-3">
+          <div class="card"><div class="xs muted">Anggaran Bulanan</div><div id="fn-b" class="bold" style="font-size:1.15rem;">Rp500.000</div><div id="fn-d" class="xs" style="color:var(--primary);">Batas Rp16.560/hr</div></div>
+          <div class="card"><div class="xs muted">Pengeluaran</div><div id="fn-e" class="bold" style="font-size:1.15rem;color:#E11D48;">Rp0</div></div>
+          <div class="card"><div class="xs muted">Sisa Saldo</div><div id="fn-s" class="bold" style="font-size:1.15rem;color:var(--primary);">Rp500.000</div></div>
+        </div>
+        <div class="card stack-sm">
+          <div class="between"><h3>Riwayat Transaksi</h3><div class="row-wrap"><button onclick="syncMealCost()" class="btn btn-soft btn-sm">+ Biaya Makan Hari Ini</button><button onclick="openModal('modal-tx')" class="btn btn-primary btn-sm">+ Transaksi</button></div></div>
+          <div id="tx-list" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BELAJAR GIZI KLINIK & ORGAN (MAHASISWA GIZI) -->
+    <section id="view-belajar" class="view stack">
+      <div class="between">
+        <div><h1>Belajar Gizi Klinik, Organ &amp; Riset Recall</h1><p class="xs muted">Panduan terstruktur mahasiswa gizi klinik • Terhubung ke Gemini &amp; NotebookLM</p></div>
+        <button onclick="openGeminiWeb('Buatkan ringkasan materi Ilmu Gizi Klinik, kebutuhan zat gizi tiap organ tubuh, dan prinsip PAGT/ADIME untuk mahasiswa gizi.')" class="btn btn-primary btn-sm">Buka di gemini.google.com</button>
+      </div>
+      <div class="subtabs">
+        <button id="bs-organ" onclick="setBelajarSub('organ')" class="subtab active">1. Gizi Tiap Organ</button>
+        <button id="bs-ibm" onclick="setBelajarSub('ibm')" class="subtab">2. Ilmu Bahan Makanan</button>
+        <button id="bs-anat" onclick="setBelajarSub('anat')" class="subtab">3. Anatomi Fisiologi</button>
+        <button id="bs-recall" onclick="setBelajarSub('recall')" class="subtab">4. Riset Food Recall &amp; PAGT</button>
+        <button id="bs-hub" onclick="setBelajarSub('hub')" class="subtab">5. Hub AI &amp; Kuis</button>
+      </div>
+
+      <div id="bp-organ" class="stack">
+        <div class="card stack-sm">
+          <h3>Pilih Organ Tubuh:</h3>
+          <div id="organ-chips" class="row-wrap"></div>
+          <div id="organ-detail-box" style="background:var(--surface-alt);padding:14px;border-radius:12px;" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div id="bp-ibm" class="stack" style="display:none;">
+        <div class="card stack-sm">
+          <h3>Tabel Komposisi Pangan Indonesia (TKPI) &amp; BDD</h3>
+          <input id="ibm-search" oninput="renderIbmTable()" placeholder="Cari bahan pangan (nasi, telur, tempe, bayam...)">
+          <div style="overflow-x:auto;"><table><thead><tr><th>Bahan</th><th>Golongan</th><th>BDD%</th><th>Energi</th><th>Protein</th><th>Lemak</th><th>Karbo</th><th>Fe</th><th>Ca</th></tr></thead><tbody id="ibm-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="bp-anat" class="stack" style="display:none;">
+        <div class="card stack-sm"><h3>Alur Anatomi &amp; Fisiologi Pencernaan Zat Gizi</h3><div id="anat-steps" class="stack-sm"></div></div>
+      </div>
+
+      <div id="bp-recall" class="stack" style="display:none;">
+        <div class="card stack-sm">
+          <div class="between"><h3>Simulator Food Recall 24 Jam &amp; % AKG Kemenkes</h3><button onclick="exportRecallCSV()" class="btn btn-soft btn-sm">Export CSV Riset</button></div>
+          <div class="grid-3">
+            <div><label class="lbl">Standar AKG</label><select id="rc-akg" onchange="renderRecall()"><option value="2650,65,75,430,9,1000">Pria 19-29th (2650 kkal)</option><option value="2250,60,65,360,18,1000">Wanita 19-29th (2250 kkal)</option></select></div>
+            <div><label class="lbl">Bahan TKPI</label><select id="rc-food-sel"></select></div>
+            <div><label class="lbl">Berat (g)</label><div class="row" style="gap:5px;"><input type="number" id="rc-gram" value="100"><button onclick="addRecallItem()" class="btn btn-primary btn-sm">+</button></div></div>
+          </div>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Bahan</th><th>Berat</th><th>Energi</th><th>Protein</th><th>Lemak</th><th>Karbo</th><th>Fe</th><th>Aksi</th></tr></thead><tbody id="rc-tbody"></tbody></table></div>
+          <div id="rc-akg-summary" style="background:var(--surface-alt);padding:10px;border-radius:10px;" class="xs"></div>
+        </div>
+      </div>
+
+      <div id="bp-hub" class="stack" style="display:none;">
+        <div class="card stack-sm">
+          <h3>Hub AI Belajar &amp; Sumber Referensi Resmi</h3>
+          <div class="grid-3">
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-primary">Gemini AI (gemini.google.com)</a>
+            <a href="https://notebooklm.google.com" target="_blank" rel="noopener" class="btn btn-soft">NotebookLM (Ringkas Jurnal)</a>
+            <a href="https://scholar.google.com/scholar?q=gizi+klinik+asuhan+gizi" target="_blank" rel="noopener" class="btn btn-alt">Google Scholar</a>
+            <a href="https://pubmed.ncbi.nlm.nih.gov/?term=clinical+nutrition" target="_blank" rel="noopener" class="btn btn-alt">PubMed Riset</a>
+            <a href="https://www.panganku.org" target="_blank" rel="noopener" class="btn btn-alt">Panganku / TKPI Kemenkes</a>
+          </div>
+        </div>
+        <div class="card stack-sm">
+          <div class="between"><h3>Kuis Kilat Gizi Klinik</h3><button onclick="nextQuiz()" class="btn btn-soft btn-sm">Soal Berikutnya</button></div>
+          <div id="quiz-box" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROGRESS & EVALUASI -->
+    <section id="view-progress" class="view stack">
+      <div class="between">
+        <div><h1>Progress Diet &amp; Audit Evaluasi</h1><p class="xs muted">Grafik perkembangan BB/TB &amp; deteksi otomatis ketidaksesuaian program</p></div>
+        <button onclick="openModal('modal-ci')" class="btn btn-primary btn-sm">+ Catat Timbang</button>
+      </div>
+      <div class="card stack-sm">
+        <div class="between"><h3>Grafik Berat Badan</h3><button onclick="exportAllCSV()" class="btn btn-alt btn-sm">Export CSV</button></div>
+        <div style="width:100%;height:200px;"><canvas id="pg-canvas" style="width:100%;height:100%;display:block;"></canvas></div>
+      </div>
+      <div class="card between">
+        <div><span class="badge b-pri">Audit Evaluasi Otomatis</span><h3 style="margin-top:3px;">Skor Keselarasan Program</h3><p id="ev-p" class="xs muted"></p></div>
+        <div style="background:var(--primary-soft);color:var(--primary);padding:10px 16px;border-radius:12px;font-weight:900;font-size:1.4rem;" id="ev-sc">95%</div>
+      </div>
+      <div class="card" style="overflow-x:auto;"><table><thead><tr><th>Checkpoint</th><th>Berat</th><th>Tinggi</th><th>Selisih</th><th>Catatan</th></tr></thead><tbody id="ci-tbody"></tbody></table></div>
+    </section>
+
+    <!-- 7. TANYA NUTRI (CHAT AI & VOICE CALL BANU / PUTRI) -->
+    <section id="view-ai" class="view stack">
+      <div class="between">
+        <div class="row">
+          <svg width="38" height="38"><use href="#svg-banu"/></svg>
+          <svg width="38" height="38" style="margin-left:-10px;"><use href="#svg-putri"/></svg>
+          <div><h1>Tanya NUTRI (Banu &amp; Putri AI)</h1><p class="xs muted">Pilih karakter asisten &amp; terhubung ke Gemini API secara real-time</p></div>
+        </div>
+        <div class="row-wrap">
+          <button onclick="openGeminiWeb()" class="btn btn-soft btn-sm">Buka di gemini.google.com</button>
+          <button onclick="openVcModal(aiPersona)" class="btn btn-primary btn-sm">Voice Call</button>
+        </div>
+      </div>
+
+      <div class="row-wrap">
+        <span class="xs bold muted">Pilih Karakter:</span>
+        <button id="ps-duo" onclick="setAiPersona('duo')" class="chip on">NUTRI Duo (Banu &amp; Putri)</button>
+        <button id="ps-banu" onclick="setAiPersona('banu')" class="chip">Banu (Fitness &amp; Bulking)</button>
+        <button id="ps-putri" onclick="setAiPersona('putri')" class="chip">Putri (Gizi Klinik &amp; Haid)</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;height:56vh;min-height:350px;">
+        <div id="chat-feed" style="flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;"></div>
+        <div style="padding:7px 10px;border-top:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;">
+          <button onclick="askQuick('Evaluasi kalori, protein, dan sisa uangku hari ini')" class="chip">Evaluasi hari ini</button>
+          <button onclick="askQuick('Bolehkah aku jajan sekarang dan sebaiknya pilih apa?')" class="chip">Bolehkah jajan?</button>
+          <button onclick="askQuick('Buatkan latihan peninggi badan dan penambah berat badan')" class="chip">Tips Banu (Latihan)</button>
+          <button onclick="askQuick('Jelaskan kebutuhan zat gizi organ ginjal & hati secara klinis')" class="chip">Tips Putri (Gizi Organ)</button>
+        </div>
+        <form onsubmit="submitChat(event)" style="padding:9px;border-top:1px solid var(--border);display:flex;gap:7px;">
+          <input id="chat-in" placeholder="Ketik pertanyaan untuk Banu & Putri..." required>
+          <button class="btn btn-primary">Kirim</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 8. PROFIL, PANDUAN GEMINI API KEY, APK ANDROID & OFFLINE -->
+    <section id="view-profil" class="view stack">
+      <div class="between">
+        <div><h1>Profil, Panduan Gemini API Key &amp; Aplikasi HP (.APK)</h1><p class="xs muted">Atur data tubuh, masukkan API key real-time, serta pasang aplikasi ke HP Android</p></div>
+        <button onclick="openGoogleIdeal()" class="btn btn-soft btn-sm">Cek Badan Ideal Google.com</button>
+      </div>
+
+      <div id="ideal-summary-card" class="card stack-sm"></div>
+
+      <!-- PANDUAN CARA MENDAPATKAN GEMINI API KEY -->
+      <div class="card stack-sm" style="border-left:4px solid var(--primary);">
+        <h2>1. Cara Mendapatkan Gemini AI API Key Gratis (Untuk HP &amp; Laptop)</h2>
+        <div class="xs stack-sm">
+          <p><b>Langkah 1:</b> Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">aistudio.google.com/apikey</a> di browser HP/Laptop lalu masuk dengan akun Google.</p>
+          <p><b>Langkah 2:</b> Ketuk tombol <b>"Create API key"</b> (Buat kunci API), lalu salin kode yang diawali huruf <code>AIzaSy...</code>.</p>
+          <p><b>Langkah 3:</b> Tempel kode tersebut pada kolom <b>Gemini API Key</b> di formulir Profil di bawah ini, lalu tekan <b>Simpan Profil</b>. Banu &amp; Putri langsung aktif menggunakan Gemini 2.5 Flash secara real-time!</p>
+        </div>
+      </div>
+
+      <!-- PANDUAN MEMBUAT FILE .APK / INSTALL DI HP ANDROID -->
+      <div class="card stack-sm" style="border-left:4px solid var(--coral);">
+        <h2>2. Cara Pasang di HP Android &amp; Membuat File .APK</h2>
+        <div class="grid-2 xs">
+          <div style="background:var(--surface-alt);padding:11px;border-radius:10px;">
+            <b>Cara A — Tercepat (Offline Langsung di HP):</b><br>
+            1. Tekan tombol <b>"Unduh Aplikasi Offline (.html)"</b> di bawah.<br>
+            2. Buka file tersebut lewat <b>Chrome / File Manager HP</b>, lalu ketuk menu titik tiga (⋮) → <b>"Tambahkan ke Layar Utama"</b>. Ikon NUTRI muncul di layar HP dan berjalan 100% tanpa kuota!
+          </div>
+          <div style="background:var(--surface-alt);padding:11px;border-radius:10px;">
+            <b>Cara B — Membungkus Menjadi File .APK (Android):</b><br>
+            1. Unggah file <code>nutri_banu_putri_os.html</code> gratis ke <b>GitHub Pages / Netlify Drop / Vercel</b> untuk mendapat link HTTPS.<br>
+            2. Buka <a href="https://www.pwabuilder.com" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">pwabuilder.com</a> (atau aplikasi Android <i>Website 2 APK Builder</i>), masukkan link tersebut, lalu klik <b>Package for Android → Download .APK</b>!
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button onclick="exportOfflineHTML()" class="btn btn-primary btn-sm">Unduh Aplikasi Offline (.html)</button>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn btn-soft btn-sm">Buka Google AI Studio</a>
+          <a href="https://www.pwabuilder.com" target="_blank" rel="noopener" class="btn btn-alt btn-sm">Buka PWABuilder (.APK)</a>
+        </div>
+      </div>
+
+      <!-- EDIT PROFIL & API KEY -->
+      <form onsubmit="saveProfile(event)" class="card stack-sm">
+        <h2>3. Edit Profil &amp; Simpan Gemini API Key</h2>
+        <div class="grid-3">
+          <div><label class="lbl">Nama Panggilan</label><input id="pf-name" required></div>
+          <div><label class="lbl">Gender</label><select id="pf-gender"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+          <div><label class="lbl">Usia (Th)</label><input type="number" id="pf-age" required></div>
+        </div>
+        <div class="grid-3">
+          <div><label class="lbl">Tujuan Diet</label><select id="pf-goal"><option value="bulking">Menambah BB (Bulking)</option><option value="cutting">Menurunkan BB (Cutting)</option><option value="maintain">Menjaga BB (Maintain)</option></select></div>
+          <div><label class="lbl">Aktivitas</label><select id="pf-act"><option value="1.2">Jarang Olahraga</option><option value="1.375">Ringan</option><option value="1.55">Sedang</option><option value="1.725">Berat</option></select></div>
+          <div><label class="lbl">Anggaran Makan / Bulan (Rp)</label><input type="number" id="pf-budget" required></div>
+        </div>
+        <div class="grid-3">
+          <div><label class="lbl">BB Awal (kg)</label><input type="number" step="0.1" id="pf-bbs" required></div>
+          <div><label class="lbl">BB Sekarang (kg)</label><input type="number" step="0.1" id="pf-bbn" required></div>
+          <div><label class="lbl">BB Target (kg)</label><input type="number" step="0.1" id="pf-bbg" required></div>
+        </div>
+        <div class="grid-3">
+          <div><label class="lbl">TB Awal (cm)</label><input type="number" step="0.1" id="pf-tbs" required></div>
+          <div><label class="lbl">TB Sekarang (cm)</label><input type="number" step="0.1" id="pf-tbn" required></div>
+          <div><label class="lbl">TB Target (cm)</label><input type="number" step="0.1" id="pf-tbg" required></div>
+        </div>
+        <div><label class="lbl">Gemini AI API Key (Dari aistudio.google.com/apikey)</label><input type="password" id="pf-key" placeholder="Tempel AIzaSy... di sini"></div>
+        <div class="row-wrap">
+          <button class="btn btn-primary">Simpan Perubahan &amp; API Key</button>
+          <button type="button" onclick="setThemeColor('#0D9488')" class="btn btn-alt btn-sm">Teal</button>
+          <button type="button" onclick="setThemeColor('#2563EB')" class="btn btn-alt btn-sm">Biru</button>
+          <button type="button" onclick="setThemeColor('#7C3AED')" class="btn btn-alt btn-sm">Ungu</button>
+          <button type="button" onclick="exportJSON()" class="btn btn-alt btn-sm">Backup JSON</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+</div>
+
+<!-- SLIM MOBILE BOTTOM NAV (4 BUTTONS, 54px) -->
+<nav class="mob-bot">
+  <button id="mb-beranda" onclick="goTab('beranda')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Beranda</span>
+  </button>
+  <button id="mb-makan" onclick="goTab('makan')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+    <span>Makan</span>
+  </button>
+  <button id="mb-belajar" onclick="goTab('belajar')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <span>Belajar</span>
+  </button>
+  <button id="mb-ai" onclick="goTab('ai')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Tanya AI</span>
+  </button>
+</nav>
+
+<!-- AI VOICE CALL MODAL -->
+<div id="modal-vc" class="backdrop">
+  <div class="modal" style="background:linear-gradient(160deg,#0F172A 0%,var(--primary-dark) 100%);color:#fff;text-align:center;">
+    <div class="stack" style="align-items:center;">
+      <span class="badge" style="background:rgba(255,255,255,0.16);color:#99F6E4;">VOICE CALL • NUTRI (BANU &amp; PUTRI)</span>
+      <div class="row" style="justify-content:center;">
+        <svg width="64" height="64"><use href="#svg-banu"/></svg>
+        <svg width="64" height="64" style="margin-left:-14px;"><use href="#svg-putri"/></svg>
+      </div>
+      <div id="vc-time" class="xs bold" style="color:#99F6E4;">Terhubung • 00:00</div>
+      <div id="vc-wave" class="row" style="height:36px;justify-content:center;gap:5px;"><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div></div>
+      <div id="vc-sub" style="background:rgba(0,0,0,0.35);padding:11px;border-radius:11px;width:100%;min-height:70px;text-align:left;" class="xs">Halo! Banu &amp; Putri siap mendengarkan. Ketuk topik cepat atau bicara sekarang.</div>
+      <div class="row-wrap" style="justify-content:center;">
+        <button onclick="vcAsk('Cek sisa kalori dan target dietku hari ini')" class="btn btn-alt btn-sm">Cek Kalori</button>
+        <button onclick="vcAsk('Bolehkah aku jajan sekarang?')" class="btn btn-alt btn-sm">Bolehkah Jajan?</button>
+        <button onclick="vcAsk('Berikan motivasi olahraga dan gizi organ hari ini')" class="btn btn-alt btn-sm">Tips Banu &amp; Putri</button>
+      </div>
+      <form onsubmit="vcSubmit(event)" class="row" style="width:100%;gap:6px;">
+        <input id="vc-in" placeholder="Ketik pesan suara..." style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);">
+        <button class="btn btn-primary btn-sm">Tanya</button>
+      </form>
+      <div class="row-wrap" style="justify-content:center;">
+        <button onclick="vcMic()" class="btn btn-primary btn-sm">Bicara (Mic)</button>
+        <button onclick="endVc()" class="btn btn-danger btn-sm">Akhiri Panggilan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OTHER MODALS -->
+<div id="modal-food" class="backdrop" onclick="if(event.target===this)closeModal('modal-food')">
+  <div class="modal stack-sm">
+    <div class="between"><h3>Catat Makanan / Minuman</h3><button onclick="closeModal('modal-food')" class="btn btn-alt btn-sm">✕</button></div>
+    <form onsubmit="addManualFood(event)" class="stack-sm">
+      <div><label class="lbl">Nama</label><input id="mf-n" required></div>
+      <div class="grid-2"><div><label class="lbl">Kalori (kkal)</label><input type="number" id="mf-c" required></div><div><label class="lbl">Harga (Rp)</label><input type="number" id="mf-p" value="0"></div></div>
+      <div class="grid-3"><div><label class="lbl">Protein (g)</label><input type="number" step="0.1" id="mf-pr" required></div><div><label class="lbl">Karbo (g)</label><input type="number" step="0.1" id="mf-cb" required></div><div><label class="lbl">Lemak (g)</label><input type="number" step="0.1" id="mf-ft" required></div></div>
+      <button class="btn btn-primary">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<div id="modal-alarm" class="backdrop" onclick="if(event.target===this)closeModal('modal-alarm')">
+  <div class="modal stack-sm">
+    <div class="between"><h3>Tambah Alarm</h3><button onclick="closeModal('modal-alarm')" class="btn btn-alt btn-sm">✕</button></div>
+    <form onsubmit="addAlarm(event)" class="stack-sm">
+      <div><label class="lbl">Label</label><input id="al-l" required></div>
+      <div class="grid-2"><div><label class="lbl">Jam</label><input type="time" id="al-t" required></div><div><label class="lbl">Kategori</label><select id="al-c"><option>Makan</option><option>Sholat</option><option>Olahraga</option><option>Tidur</option></select></div></div>
+      <button class="btn btn-primary">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<div id="modal-ring" class="backdrop">
+  <div class="modal" style="text-align:center;">
+    <span class="badge b-pri" id="rg-cat">ALARM</span>
+    <h2 id="rg-title" style="margin:8px 0;">Waktunya!</h2>
+    <p id="rg-time" class="muted" style="margin-bottom:14px;">07:00 WIB</p>
+    <button onclick="stopRing()" class="btn btn-primary" style="width:100%;">Matikan Alarm</button>
+  </div>
+</div>
+
+<div id="modal-ci" class="backdrop" onclick="if(event.target===this)closeModal('modal-ci')">
+  <div class="modal stack-sm">
+    <div class="between"><h3>Catat Timbang &amp; Tinggi Badan</h3><button onclick="closeModal('modal-ci')" class="btn btn-alt btn-sm">✕</button></div>
+    <form onsubmit="addCheckin(event)" class="stack-sm">
+      <div class="grid-2"><div><label class="lbl">Label</label><input id="ci-l" value="Minggu 1" required></div><div><label class="lbl">Tanggal</label><input type="date" id="ci-d" required></div></div>
+      <div class="grid-2"><div><label class="lbl">Berat (kg)</label><input type="number" step="0.1" id="ci-b" required></div><div><label class="lbl">Tinggi (cm)</label><input type="number" step="0.1" id="ci-t" required></div></div>
+      <div><label class="lbl">Catatan</label><input id="ci-n" placeholder="Evaluasi mingguan..."></div>
+      <button class="btn btn-primary">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<div id="modal-tx" class="backdrop" onclick="if(event.target===this)closeModal('modal-tx')">
+  <div class="modal stack-sm">
+    <div class="between"><h3>Catat Transaksi</h3><button onclick="closeModal('modal-tx')" class="btn btn-alt btn-sm">✕</button></div>
+    <form onsubmit="addTx(event)" class="stack-sm">
+      <div><label class="lbl">Jenis</label><select id="tx-tp"><option value="expense">Pengeluaran (-)</option><option value="income">Pemasukan (+)</option></select></div>
+      <div><label class="lbl">Keterangan</label><input id="tx-ds" required></div>
+      <div><label class="lbl">Nominal (Rp)</label><input type="number" id="tx-am" required></div>
+      <button class="btn btn-primary">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// =========================================================================
+// 1. DATABASE & NAVIGATION DEFINITIONS
+// =========================================================================
+const TKPI_DB = [
+  { name: 'Nasi Putih', cat: 'Serealia', bdd: 100, cal: 180, pro: 3.0, fat: 0.3, carb: 39.8, fe: 0.4, ca: 25 },
+  { name: 'Telur Ayam Ras', cat: 'Protein Hewani', bdd: 89, cal: 154, pro: 12.4, fat: 10.8, carb: 0.7, fe: 3.0, ca: 86 },
+  { name: 'Tempe Kedelai Murni', cat: 'Kacang-kacangan', bdd: 100, cal: 201, pro: 20.8, fat: 8.8, carb: 13.5, fe: 4.0, ca: 155 },
+  { name: 'Tahu Putih', cat: 'Kacang-kacangan', bdd: 100, cal: 80, pro: 10.9, fat: 4.7, carb: 0.8, fe: 3.4, ca: 223 },
+  { name: 'Dada Ayam Segar', cat: 'Protein Hewani', bdd: 58, cal: 195, pro: 29.5, fat: 7.7, carb: 0.0, fe: 1.5, ca: 14 },
+  { name: 'Ikan Kembung / Lele', cat: 'Protein Hewani', bdd: 80, cal: 168, pro: 21.3, fat: 8.4, carb: 0.0, fe: 1.8, ca: 136 },
+  { name: 'Bayam Segar', cat: 'Sayuran', bdd: 71, cal: 16, pro: 0.9, fat: 0.4, carb: 2.9, fe: 3.5, ca: 166 },
+  { name: 'Daun Kelor', cat: 'Sayuran', bdd: 65, cal: 92, pro: 5.1, fat: 1.6, carb: 14.3, fe: 6.0, ca: 1077 },
+  { name: 'Pisang Lokal', cat: 'Buah', bdd: 75, cal: 108, pro: 1.0, fat: 0.8, carb: 24.3, fe: 0.2, ca: 20 },
+  { name: 'Susu UHT / Segar', cat: 'Susu', bdd: 100, cal: 61, pro: 3.2, fat: 3.5, carb: 4.3, fe: 0.1, ca: 143 }
+];
+
+const ORGAN_DATA = [
+  { id: 'otak', name: 'Otak & Saraf', func: 'Mengonsumsi ~20% BMR tubuh dengan kebutuhan obligat glukosa ~130g/hari untuk memori, konsentrasi & transmisi saraf.', nutrients: 'Glukosa, Omega-3 (DHA/EPA), Vitamin B1, B6, B12, Kolin, Zat Besi & Yodium.', food: 'Telur (kolin & B12), ikan kembung (DHA), nasi/umbi, tempe.', clinic: 'Defisiensi B1 memicu ensefalopati Wernicke; hipoglikemia berat merusak neuron.' },
+  { id: 'jantung', name: 'Jantung & Pembuluh', func: 'Memompa darah 24 jam menggunakan asam lemak bebas (60-70%) & glukosa/laktat sebagai energi miokardium.', nutrients: 'Kalium (4700 mg/hr), Magnesium, Serat Larut (25-30g/hr), MUFA/PUFA; batasi Natrium <2000 mg/hr.', food: 'Pisang, bayam, tempe/tahu, ikan laut.', clinic: 'Diet DASH (Dietary Approaches to Stop Hypertension) & Diet Dislipidemia.' },
+  { id: 'hati', name: 'Hati (Hepar)', func: 'Pusat metabolisme karbohidrat, sintesis albumin, beta-oksidasi lemak, detoksifikasi amonia (siklus urea) & aktivasi vitamin.', nutrients: 'Protein 1.2–1.5 g/kgBB (pada sirosis terkompensasi), BCAA (Leusin, Isoleusin, Valin), Vit A, D, E, K & Seng.', food: 'Tempe, tahu, putih telur, ikan, sayuran hijau.', clinic: 'Diet Penyakit Hati: mencegah katabolisme otot & ensefalopati hepatikum.' },
+  { id: 'ginjal', name: 'Ginjal', func: 'Filtrasi glomerulus, keseimbangan cairan-elektrolit (Na, K, P), regulasi tekanan darah & aktivasi Vitamin D.', nutrients: 'Protein 0.6–0.8 g/kgBB (PGK non-dialisis) atau 1.2 g/kgBB (hemodialisis); kontrol Na, K & Fosfor.', food: 'Putih telur (protein bernilai biologis tinggi rendah fosfor), nasi, sayur sesuai kadar kalium.', clinic: 'Diet Penyakit Ginjal Kronis (PGK) & Batu Ginjal (hidrasi 2–2.5 L/hr).' },
+  { id: 'saluran', name: 'Lambung & Usus', func: 'Pencernaan mekanik-kimiawi, absorpsi 90% zat gizi di vili usus halus, serta fermentasi serat menjadi SCFA butirat di kolon.', nutrients: 'Serat 25–30 g/hr, Probiotik & Prebiotik, Glutamin, Seng & Vitamin A.', food: 'Tempe, pisang matang, nasi lunak, sayuran matang.', clinic: 'Diet Lambung (porsi kecil sering) & Diet Rendah Sisa pada diare akut.' },
+  { id: 'otot', name: 'Tulang & Otot', func: 'Menyimpan 99% kalsium tubuh di tulang & sintesis protein myofibrilar otot untuk kekuatan serta metabolisme glukosa.', nutrients: 'Protein 1.6–2.2 g/kgBB, Leusin, Kalsium 1000–1200 mg/hr, Vitamin D & Magnesium.', food: 'Telur, tempe, tahu, daun kelor, susu & sinar matahari pagi.', clinic: 'Pencegahan Sarkopenia, Osteoporosis & Diet TETP.' },
+  { id: 'imun', name: 'Kulit & Imun', func: 'Sintesis hemoglobin pengangkut oksigen, proliferasi sel imun & pertahanan antioksidan.', nutrients: 'Zat Besi (9 mg pria, 18 mg wanita), Vitamin C (enhancer Fe), Folat, B12, Vit A, E & Seng.', food: 'Bayam, daun kelor, tempe, telur & buah sumber Vitamin C.', clinic: 'Tatalaksana Anemia Defisiensi Besi & Imunonutrisi.' }
+];
+
+const ANATOMY_STEPS = [
+  '1. Mulut & Esofagus: Pencernaan mekanik + Enzim Amilase Saliva memecah amilum → maltosa.',
+  '2. Lambung (Gaster): HCl (pH 1.5–3.5) mengaktifkan Pepsinogen → Pepsin (memecah protein → pepton) & sekresi Faktor Intrinsik untuk Vit B12.',
+  '3. Usus Halus: Empedu mengemulsikan lemak; Pankreas mensekresikan Amilase, Lipase & Tripsin. Duodenum menyerap Fe & Ca; Jejunum menyerap glukosa & asam amino; Ileum menyerap Vit B12 & garam empedu.',
+  '4. Usus Besar (Kolon): Reabsorpsi air-elektrolit & fermentasi serat menjadi SCFA (Butirat) + sintesis Vitamin K.'
+];
+
+const QUIZ_BANK = [
+  { q: 'Organ manakah yang mengonsumsi ~20% energi basal tubuh dan memerlukan ~130g glukosa/hari?', opts: ['Ginjal', 'Otak & Sistem Saraf', 'Limpa', 'Kandung Empedu'], ans: 1, exp: 'Otak mengonsumsi ~20% BMR dengan kebutuhan glukosa obligat sekitar 130 gram/hari.' },
+  { q: 'Bagian usus halus manakah yang menyerap Vitamin B12 dan garam empedu?', opts: ['Duodenum', 'Jejunum', 'Ileum Terminal', 'Kolon'], ans: 2, exp: 'Ileum terminal merupakan tempat absorpsi kompleks Faktor Intrinsik-Vitamin B12.' },
+  { q: 'Batas maksimal asupan Natrium harian menurut Kemenkes RI & WHO untuk mencegah hipertensi adalah:', opts: ['< 2000 mg/hari (1 sdt garam)', '< 5000 mg/hari', '< 100 mg/hari', '< 7500 mg/hari'], ans: 0, exp: 'Batas aman natrium harian adalah < 2000 mg atau setara 5 gram garam dapur.' }
+];
+
+const RAIL_MENUS = [
+  { id: 'beranda', label: 'Beranda', svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+  { id: 'makan', label: 'Jadwal Makan & Gizi', svg: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>' },
+  { id: 'olahraga', label: 'Olahraga & Siklus', svg: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>' },
+  { id: 'jadwal', label: 'Alarm & Keuangan', svg: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/>' },
+  { id: 'belajar', label: 'Belajar Gizi & Organ', svg: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>' },
+  { id: 'progress', label: 'Progress & Evaluasi', svg: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+  { id: 'ai', label: 'Tanya NUTRI (AI)', svg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+  { id: 'profil', label: 'Profil, API Key & APK', svg: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/>' }
+];
+
+// =========================================================================
+// 2. STATE & OFFLINE STORAGE
+// =========================================================================
+const todayStr = new Date().toISOString().split('T')[0];
+let S = {
+  onboarded: false,
+  theme: '#0D9488',
+  profile: { name: 'Raka', gender: 'Laki-laki', age: 20, act: 1.375, bbStart: 44, bbNow: 44, bbGoal: 65, tbStart: 165, tbNow: 165, tbGoal: 170, goal: 'bulking', budget: 500000, apiKey: '' },
+  mealFreq: 4,
+  ings: [
+    { name: 'Telur Ayam', on: true, price: 2000 }, { name: 'Tempe Kedelai', on: true, price: 1500 },
+    { name: 'Beras / Nasi', on: true, price: 1400 }, { name: 'Tahu Putih', on: true, price: 1000 },
+    { name: 'Sayur Hijau', on: true, price: 1500 }, { name: 'Pisang Lokal', on: true, price: 1500 },
+    { name: 'Dada Ayam', on: false, price: 5000 }, { name: 'Susu UHT', on: false, price: 5500 }
+  ],
+  tools: [
+    { name: 'Magic Com', on: true }, { name: 'Wajan & Kompor', on: true },
+    { name: 'Panci Rebus', on: true }, { name: 'Air Fryer', on: false }, { name: 'Tanpa Alat Masak', on: false }
+  ],
+  meals: [], extraFoods: [], weekRot: [],
+  sholat: [{ n: 'Subuh', d: false }, { n: 'Dzuhur', d: false }, { n: 'Ashar', d: false }, { n: 'Maghrib', d: false }, { n: 'Isya', d: false }],
+  water: 2, woDone: {},
+  haid: { last: todayStr, cycle: 28, len: 5 },
+  alarms: [
+    { id: 'a1', t: '04:30', l: 'Bangun & Minum Air Putih', c: 'Tidur', on: true },
+    { id: 'a2', t: '04:35', l: 'Sholat Subuh', c: 'Sholat', on: true },
+    { id: 'a3', t: '07:00', l: 'Makan 1 (Sarapan)', c: 'Makan', on: true },
+    { id: 'a4', t: '11:45', l: 'Sholat Dzuhur', c: 'Sholat', on: true },
+    { id: 'a5', t: '12:30', l: 'Makan 2 (Siang)', c: 'Makan', on: true },
+    { id: 'a6', t: '15:05', l: 'Sholat Ashar', c: 'Sholat', on: true },
+    { id: 'a7', t: '16:00', l: 'Olahraga & Peregangan', c: 'Olahraga', on: true },
+    { id: 'a8', t: '17:00', l: 'Makan 3 (Sore)', c: 'Makan', on: true },
+    { id: 'a9', t: '17:50', l: 'Sholat Maghrib', c: 'Sholat', on: true },
+    { id: 'a10', t: '19:00', l: 'Sholat Isya', c: 'Sholat', on: true },
+    { id: 'a11', t: '20:30', l: 'Makan 4 (Malam)', c: 'Makan', on: true },
+    { id: 'a12', t: '22:15', l: 'Tidur Malam (7-9 Jam)', c: 'Tidur', on: true }
+  ],
+  rems: [{ t: 'Timbang berat badan pagi sebelum makan/minum', d: false }, { t: 'Review catatan gizi klinik & TKPI', d: false }],
+  notes: [{ title: 'Prep Masak Hemat', body: '1. Masak nasi pagi untuk 1 hari\n2. Rebus/dadar telur & orek tempe\n3. Siapkan botol minum 1 liter' }],
+  txs: [{ tp: 'expense', ds: 'Stok Beras, Telur & Tempe Mingguan', am: 115000, dt: todayStr }],
+  checkins: [],
+  recallList: [{ name: 'Nasi Putih', gram: 200 }, { name: 'Telur Ayam Ras', gram: 110 }, { name: 'Tempe Kedelai Murni', gram: 100 }]
+};
+
+function loadS() {
+  try {
+    if (window.__EMBEDDED_STATE__) S = { ...S, ...window.__EMBEDDED_STATE__ };
+    const raw = localStorage.getItem('nutri_bp_v1');
+    if (raw) { const p = JSON.parse(raw); S = { ...S, ...p, profile: { ...S.profile, ...(p.profile || {}) } }; }
+  } catch (e) {}
+}
+function saveS() { try { localStorage.setItem('nutri_bp_v1', JSON.stringify(S)); } catch (e) {} }
+
+function exportOfflineHTML() {
+  saveS();
+  let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const tag = `<script>window.__EMBEDDED_STATE__ = ${JSON.stringify(S)};<\/script>`;
+  html = html.replace('</head>', tag + '\n</head>');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = `NUTRI_BanuPutri_Offline_${todayStr}.html`;
+  a.click();
+  toast('File aplikasi offline lengkap datamu berhasil diunduh!');
+}
+
+// =========================================================================
+// 3. ONBOARDING & METABOLISM
+// =========================================================================
+function renderObChips() {
+  document.getElementById('ob-ings').innerHTML = S.ings.map((x, i) => `<button type="button" onclick="S.ings[${i}].on=!S.ings[${i}].on;renderObChips();" class="chip ${x.on ? 'on' : ''}">${x.name}</button>`).join('');
+  document.getElementById('ob-tools').innerHTML = S.tools.map((x, i) => `<button type="button" onclick="S.tools[${i}].on=!S.tools[${i}].on;renderObChips();" class="chip ${x.on ? 'on' : ''}">${x.name}</button>`).join('');
+}
+function obStep(n) {
+  [1, 2, 3].forEach(k => document.getElementById('ob-s' + k).style.display = k === n ? 'flex' : 'none');
+  const titles = { 1: 'Langkah 1/3: Profil & Target', 2: 'Langkah 2/3: Bahan & Alat Masak', 3: 'Langkah 3/3: Gemini AI (Opsional)' };
+  document.getElementById('ob-title').textContent = titles[n];
+  if (n === 2) renderObChips();
+}
+function quickFillDemo() {
+  document.getElementById('ob-name').value = 'Raka';
+  document.getElementById('ob-gender').value = 'Laki-laki';
+  document.getElementById('ob-age').value = 20;
+  document.getElementById('ob-bbs').value = 44; document.getElementById('ob-bbg').value = 65;
+  document.getElementById('ob-tbs').value = 165; document.getElementById('ob-tbg').value = 170;
+  document.getElementById('ob-goal').value = 'bulking';
+  document.getElementById('ob-budget').value = 500000;
+  finishOnboarding();
+}
+function finishOnboarding() {
+  const bbs = parseFloat(document.getElementById('ob-bbs').value) || 44;
+  const bbg = parseFloat(document.getElementById('ob-bbg').value) || 65;
+  const tbs = parseFloat(document.getElementById('ob-tbs').value) || 165;
+  const tbg = parseFloat(document.getElementById('ob-tbg').value) || 170;
+  S.onboarded = true;
+  S.mealFreq = Number(document.getElementById('ob-freq')?.value) || 4;
+  S.profile = {
+    ...S.profile,
+    name: document.getElementById('ob-name').value.trim() || 'Raka',
+    gender: document.getElementById('ob-gender').value,
+    age: Number(document.getElementById('ob-age').value) || 20,
+    act: parseFloat(document.getElementById('ob-act').value) || 1.375,
+    bbStart: bbs, bbNow: bbs, bbGoal: bbg,
+    tbStart: tbs, tbNow: tbs, tbGoal: tbg,
+    goal: document.getElementById('ob-goal').value,
+    budget: Number(document.getElementById('ob-budget')?.value) || 500000,
+    apiKey: document.getElementById('ob-key')?.value.trim() || S.profile.apiKey
+  };
+  S.checkins = [{ l: 'Hari 0 (Awal)', d: todayStr, b: bbs, t: tbs, n: 'Profil awal' }];
+  buildMeals(false, true);
+  saveS();
+  closeModal('ob-modal');
+  renderAll();
+  toast(`Selamat datang ${S.profile.name}! Banu & Putri siap membantu.`);
+}
+
+function getMetabolic() {
+  const p = S.profile;
+  const bmr = Math.round(10 * p.bbNow + 6.25 * p.tbNow - 5 * p.age + (p.gender === 'Perempuan' ? -161 : 5));
+  const tdee = Math.round(bmr * (parseFloat(p.act) || 1.375));
+  const tCal = p.goal === 'bulking' ? tdee + 450 : p.goal === 'cutting' ? Math.max(1200, tdee - 450) : tdee;
+  const tPro = Math.round(p.bbNow * (p.goal === 'maintain' ? 1.6 : 2.1));
+  const tFat = Math.round((tCal * 0.28) / 9);
+  const tCarb = Math.max(50, Math.round((tCal - tPro * 4 - tFat * 9) / 4));
+  const hM = p.tbNow / 100;
+  const bmi = +(p.bbNow / (hM * hM)).toFixed(1);
+  const bmiCat = bmi < 18.5 ? 'Kurus' : bmi < 23 ? 'Normal (Ideal)' : bmi < 25 ? 'Gemuk Ringan' : 'Obesitas';
+  const bBase = p.tbNow - 100;
+  const broca = +(p.gender === 'Perempuan' ? bBase * 0.85 : bBase * 0.90).toFixed(1);
+  return { bmr, tdee, tCal, tPro, tCarb, tFat, bmi, bmiCat, broca, minH: +(18.5 * hM * hM).toFixed(1), maxH: +(22.9 * hM * hM).toFixed(1) };
+}
+
+// =========================================================================
+// 4. MASCOTS (BANU & PUTRI), REAL-TIME GEMINI API & VOICE CALL
+// =========================================================================
+let aiPersona = 'duo';
+function switchMascotTip(who) {
+  const p = S.profile, m = getMetabolic(), now = getTodayNutrition();
+  const remCal = m.tCal - now.cal;
+  if (who === 'banu') {
+    document.getElementById('nutri-bubble').innerHTML = `<b>Banu (Coach Latihan &amp; Energi):</b> "Ayo ${p.name}! Kamu masih punya ruang <b>${remCal} kkal</b> dan target protein <b>${m.tPro}g/hari</b>. Jangan lupa latihan otot &amp; peregangan Dead Hang hari ini!"`;
+  } else {
+    document.getElementById('nutri-bubble').innerHTML = `<b>Putri (Ahli Gizi Klinik):</b> "Halo ${p.name}, IMT-mu saat ini <b>${m.bmi} (${m.bmiCat})</b> dengan BB ideal <b>${m.broca} kg</b>. Pastikan minum minimal 8 gelas air &amp; cukup zat besi ya!"`;
+  }
+}
+
+function setAiPersona(who) {
+  aiPersona = who;
+  ['duo', 'banu', 'putri'].forEach(k => document.getElementById('ps-' + k).className = `chip ${k === who ? 'on' : ''}`);
+}
+
+function getContextPrompt() {
+  const p = S.profile, m = getMetabolic(), now = getTodayNutrition();
+  return `Profil Pengguna: Nama=${p.name}, Gender=${p.gender}, Usia=${p.age}th, BB=${p.bbNow}kg (Target ${p.bbGoal}kg), TB=${p.tbNow}cm, IMT=${m.bmi} (${m.bmiCat}), Target=${m.tCal}kkal/hr (Protein ${m.tPro}g), Asupan hari ini=${now.cal}kkal & ${now.pro}g protein, Anggaran=Rp${p.budget}/bulan.`;
+}
+
+function openGeminiWeb(customQ = '') {
+  const q = customQ || `Halo Gemini, saya menggunakan asisten diet NUTRI (Banu & Putri).\n${getContextPrompt()}\n\nMohon bantu evaluasi diet harian saya dan berikan rekomendasi gizi klinik yang praktis!`;
+  try { navigator.clipboard.writeText(q); toast('Prompt disalin! Tempel di gemini.google.com'); } catch (e) {}
+  window.open('https://gemini.google.com/app', '_blank', 'noopener');
+}
+
+async function callNutriAI(userPrompt, base64Img = null, mimeType = 'image/jpeg') {
+  const apiKey = (S.profile.apiKey || '').trim();
+  const roleDesc = aiPersona === 'banu'
+    ? 'Kamu adalah BANU, pelatih kebugaran dan nutrisi olahraga yang energik, ramah, dan suportif.'
+    : aiPersona === 'putri'
+    ? 'Kamu adalah PUTRI, ahli gizi klinik dan edukator kesehatan wanita yang lembut, teliti, dan berbasis ilmiah (TKPI & AKG Kemenkes RI).'
+    : 'Kamu adalah NUTRI Duo, kolaborasi BANU (pelatih kebugaran) dan PUTRI (ahli gizi klinik). Jawab secara ringkas dengan gaya dialog atau poin yang saling melengkapi.';
+
+  const sys = `${roleDesc} ${getContextPrompt()} Jawab dalam Bahasa Indonesia yang jelas, ramah, akurat secara klinis, dan hemat biaya.`;
+
+  if (navigator.onLine && apiKey) {
+    try {
+      const parts = [{ text: userPrompt }];
+      if (base64Img) parts.push({ inlineData: { mimeType, data: base64Img } });
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], systemInstruction: { parts: [{ text: sys }] } })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) return txt;
+      }
+    } catch (e) {}
+  }
+
+  // Smart Offline / No-Key Fallback
+  const q = userPrompt.toLowerCase();
+  const m = getMetabolic(), now = getTodayNutrition();
+  const remCal = m.tCal - now.cal, remMoney = Math.round(S.profile.budget / 30.2) - now.cost;
+  if (q.includes('jajan')) {
+    return remCal > 200 && remMoney >= 2500
+      ? `[Putri]: Boleh jajan! Sisa ruang kalorimu ${remCal} kkal dan sisa anggaran hari ini Rp${remMoney.toLocaleString('id-ID')}. Waktu terbaik jajan adalah pukul 15.30–17.00 atau setelah latihan.\n[Banu]: Pilih jajanan tinggi protein & energi seperti telur rebus/gulung, tahu isi, pisang lokal, atau susu UHT!`
+      : `[Putri]: Sebaiknya tahan jajan dulu karena sisa kalori (${remCal} kkal) atau jatah anggaran harian (Rp${remMoney.toLocaleString('id-ID')}) sudah mendekati batas. Manfaatkan stok telur & tempe di rumah ya!`;
+  }
+  if (q.includes('organ') || q.includes('ginjal') || q.includes('hati')) {
+    return `[Putri]: Hati (Hepar) membutuhkan protein berkualitas & BCAA untuk sintesis albumin serta siklus urea, sedangkan Ginjal memerlukan pengaturan asupan protein sesuai fungsi filtrasi (0.6–0.8 g/kgBB pada PGK non-dialisis) dan pembatasan Natrium <2000 mg/hari.`;
+  }
+  return `[Banu & Putri]: Halo ${S.profile.name}! Asupanmu hari ini ${now.cal}/${m.tCal} kkal (IMT ${m.bmi} - ${m.bmiCat}). ${!apiKey ? 'Tip: Masukkan Gemini API Key gratis di menu Profil untuk mengaktifkan kecerdasan Gemini 2.5 Flash secara real-time di HP!' : ''}`;
+}
+
+// Voice Call
+let vcSec = 0, vcInt = null, srInst = null;
+function openVcModal(who = 'duo') {
+  setAiPersona(who);
+  openModal('modal-vc');
+  vcSec = 0;
+  if (vcInt) clearInterval(vcInt);
+  vcInt = setInterval(() => { vcSec++; document.getElementById('vc-time').textContent = `Terhubung • ${String(Math.floor(vcSec/60)).padStart(2,'0')}:${String(vcSec%60).padStart(2,'0')}`; }, 1000);
+  const hi = `Halo ${S.profile.name}, Banu dan Putri siap menemani panggilan suaramu. Silakan pilih topik atau bicara sekarang.`;
+  document.getElementById('vc-sub').textContent = hi;
+  speakID(hi);
+}
+function speakID(txt) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt.replace(/[*#_]/g, ''));
+  u.lang = 'id-ID';
+  const wf = document.getElementById('vc-wave');
+  u.onstart = () => wf && wf.classList.add('speaking');
+  u.onend = () => wf && wf.classList.remove('speaking');
+  window.speechSynthesis.speak(u);
+}
+async function vcAsk(q) { document.getElementById('vc-sub').textContent = `Kamu: "${q}"\nMemproses...`; const rep = await callNutriAI(q); document.getElementById('vc-sub').textContent = rep; speakID(rep); }
+function vcSubmit(e) { e.preventDefault(); const i = document.getElementById('vc-in'); if (!i.value.trim()) return; const v = i.value.trim(); i.value = ''; vcAsk(v); }
+function vcMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('Gunakan tombol Topik Cepat atau kotak ketik'); return; }
+  srInst = new SR(); srInst.lang = 'id-ID';
+  document.getElementById('vc-sub').textContent = 'Mendengarkan suaramu...';
+  srInst.onresult = e => vcAsk(e.results[0][0].transcript);
+  srInst.start();
+}
+function endVc() { if (vcInt) clearInterval(vcInt); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); closeModal('modal-vc'); }
+
+// =========================================================================
+// 5. NAVIGATION, MEALS, WORKOUTS, LEARNING & RENDERERS
+// =========================================================================
+let curTab = 'beranda', makanSub = 'sched', olSub = 'wo', jadwalSub = 'alarm', belajarSub = 'organ', selOrgan = 'otak', selWoDay = new Date().getDay(), quizIdx = 0;
+
+function toggleRail() { document.getElementById('rail').classList.toggle('expanded'); }
+function goTab(id) {
+  curTab = id;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id)?.classList.add('active');
+  renderNav();
+  if (id === 'progress') setTimeout(drawChart, 40);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function setMakanSub(s) {
+  makanSub = s;
+  ['sched', 'calc', 'cam', 'snack'].forEach(k => { document.getElementById('mp-' + k).style.display = k === s ? 'flex' : 'none'; document.getElementById('ms-' + k).className = `subtab ${k === s ? 'active' : ''}`; });
+  if (s === 'calc') { calcPkg(); renderTkpiCalc(); }
+  if (s === 'snack') renderSnackGuide();
+}
+function setOlSub(s) {
+  olSub = s;
+  ['wo', 'haid'].forEach(k => { document.getElementById('op-' + k).style.display = k === s ? 'flex' : 'none'; document.getElementById('os-' + k).className = `subtab ${k === s ? 'active' : ''}`; });
+}
+function setJadwalSub(s) {
+  jadwalSub = s;
+  ['alarm', 'note', 'fin'].forEach(k => { document.getElementById('jp-' + k).style.display = k === s ? 'flex' : 'none'; document.getElementById('js-' + k).className = `subtab ${k === s ? 'active' : ''}`; });
+}
+function setBelajarSub(s) {
+  belajarSub = s;
+  ['organ', 'ibm', 'anat', 'recall', 'hub'].forEach(k => { document.getElementById('bp-' + k).style.display = k === s ? 'flex' : 'none'; document.getElementById('bs-' + k).className = `subtab ${k === s ? 'active' : ''}`; });
+}
+
+function renderNav() {
+  const rn = document.getElementById('rail-nav'), dl = document.getElementById('drawer-links');
+  rn.innerHTML = ''; dl.innerHTML = '';
+  RAIL_MENUS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = `rail-item ${curTab === m.id ? 'active' : ''}`;
+    b.setAttribute('data-tip', m.label);
+    b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">${m.svg}</svg><span class="rail-lbl">${m.label}</span>`;
+    b.onclick = () => goTab(m.id);
+    rn.appendChild(b);
+
+    const db = document.createElement('button');
+    db.className = `btn ${curTab === m.id ? 'btn-primary' : 'btn-alt'} btn-sm`;
+    db.style.justifyContent = 'flex-start';
+    db.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${m.svg}</svg><span>${m.label}</span>`;
+    db.onclick = () => { goTab(m.id); closeModal('mob-drawer'); };
+    dl.appendChild(db);
+  });
+  ['beranda', 'makan', 'belajar', 'ai'].forEach(id => { const el = document.getElementById('mb-' + id); if (el) el.className = curTab === id ? 'active' : ''; });
+}
+
+function getHaidInfo() {
+  const diff = Math.max(0, Math.floor((new Date() - new Date(S.haid.last || todayStr)) / 86400000));
+  const cyc = Number(S.haid.cycle) || 28, len = Number(S.haid.len) || 5;
+  const day = (diff % cyc) + 1, isHaid = day <= len;
+  return { day, isHaid, phase: isHaid ? 'Menstruasi (Sedang Haid)' : day <= 15 ? 'Folikuler / Ovulasi' : 'Luteal (Pra-Haid)', tip: isHaid ? 'Putri menyarankan: perbanyak zat besi (tempe, bayam, kelor, telur), air hangat & peregangan ringan.' : 'Pertahankan asupan protein, serat & hidrasi harian.' };
+}
+
+function buildMeals(notify = false, silent = false) {
+  const m = getMetabolic(), freq = Number(S.mealFreq) || 4;
+  const pool = S.ings.filter(x => x.on), list = pool.length ? pool : S.ings.slice(0, 4);
+  const hm = document.getElementById('m-haid')?.value || 'auto';
+  const useHaid = hm === 'on' || (hm === 'auto' && S.profile.gender === 'Perempuan' && getHaidInfo().isHaid);
+  const times = { 2: ['12:00','19:30'], 3: ['07:00','13:00','19:30'], 4: ['07:00','12:30','17:00','20:30'], 5: ['07:00','10:30','13:30','17:00','20:30'], 6: ['06:30','09:30','12:30','15:30','18:30','21:00'] }[freq];
+  const styles = ['Tumis / Dadar Wajan', 'Kukus Magic Com', 'Rebus / Sup Bening', 'Orek Kecap'];
+  const pCal = Math.round(m.tCal / freq), pPro = +(m.tPro / freq).toFixed(1), pCarb = +(m.tCarb / freq).toFixed(1), pFat = +(m.tFat / freq).toFixed(1), pPrc = Math.round((S.profile.budget / 30.2) / freq);
+  S.meals = times.map((tm, i) => ({ id: 'm' + i, t: tm, title: `Makan ${i + 1}`, desc: `Nasi/Karbo + ${list[i % list.length].name} + ${list[(i + 1) % list.length].name} (${styles[i % styles.length]})${useHaid ? ' + Sayur Tinggi Fe' : ''}`, cal: pCal, pro: pPro, carb: pCarb, fat: pFat, price: pPrc, done: false }));
+  S.weekRot = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map((d, i) => ({ d, m: `${list[i % list.length].name} + ${list[(i + 1) % list.length].name} (${styles[i % styles.length]})` }));
+  if (!silent) { saveS(); renderAll(); }
+  if (notify) toast(`Jadwal makan ${freq}x/hari diperbarui!`);
+}
+function addIng() { const i = document.getElementById('new-ing'); if (!i.value.trim()) return; S.ings.push({ name: i.value.trim(), on: true, price: 2500 }); i.value = ''; buildMeals(true); }
+
+function getTodayNutrition() {
+  let cal = 0, pro = 0, carb = 0, fat = 0, cost = 0;
+  S.meals.forEach(x => { if (x.done) { cal += x.cal; pro += x.pro; carb += x.carb; fat += x.fat; cost += x.price; } });
+  S.extraFoods.forEach(x => { cal += x.cal; pro += x.pro; carb += x.carb; fat += x.fat; cost += x.price; });
+  return { cal: Math.round(cal), pro: +pro.toFixed(1), carb: +carb.toFixed(1), fat: +fat.toFixed(1), cost: Math.round(cost) };
+}
+
+function loadPkgPreset(v) {
+  const map = { indomie: ['Indomie Goreng', 1, 380, 3200, 8, 54, 14, 6], uht: ['Susu UHT 250ml', 1, 160, 6000, 8, 12, 9, 11], teh: ['Teh Botol 350ml', 1, 140, 4500, 0, 35, 0, 32], kopi: ['Kopi Susu 200ml', 1, 170, 7500, 3, 26, 6, 21] };
+  const d = map[v]; if (!d) return;
+  ['pk-name','pk-eat','pk-cal','pk-prc','pk-pro','pk-carb','pk-fat','pk-sug'].forEach((id, i) => document.getElementById(id).value = d[i]);
+  calcPkg();
+}
+function calcPkg() {
+  const e = parseFloat(document.getElementById('pk-eat').value) || 1;
+  const cal = Math.round((parseFloat(document.getElementById('pk-cal').value) || 0) * e);
+  const pro = +((parseFloat(document.getElementById('pk-pro').value) || 0) * e).toFixed(1);
+  const carb = +((parseFloat(document.getElementById('pk-carb').value) || 0) * e).toFixed(1);
+  const fat = +((parseFloat(document.getElementById('pk-fat').value) || 0) * e).toFixed(1);
+  const sug = +((parseFloat(document.getElementById('pk-sug').value) || 0) * e).toFixed(1);
+  document.getElementById('pk-res').textContent = `Total: ${cal} kkal • P:${pro}g • K:${carb}g • L:${fat}g • Gula:${sug}g ${sug > 20 ? '(Tinggi Gula)' : ''}`;
+}
+function logPkg() {
+  const e = parseFloat(document.getElementById('pk-eat').value) || 1;
+  S.extraFoods.push({ name: `[Kemasan] ${document.getElementById('pk-name').value}`, cal: Math.round((parseFloat(document.getElementById('pk-cal').value) || 0) * e), pro: +((parseFloat(document.getElementById('pk-pro').value) || 0) * e).toFixed(1), carb: +((parseFloat(document.getElementById('pk-carb').value) || 0) * e).toFixed(1), fat: +((parseFloat(document.getElementById('pk-fat').value) || 0) * e).toFixed(1), price: Number(document.getElementById('pk-prc').value) || 0 });
+  saveS(); renderAll(); toast('Dicatat ke jurnal makan!');
+}
+function renderTkpiCalc() {
+  const q = (document.getElementById('tkpi-q')?.value || '').toLowerCase(), g = parseFloat(document.getElementById('tkpi-gram')?.value) || 100, f = g / 100;
+  document.getElementById('tkpi-calc-list').innerHTML = TKPI_DB.filter(x => x.name.toLowerCase().includes(q)).map(x => `<div style="background:var(--surface-alt);padding:8px 10px;border-radius:9px;" class="between xs"><div><b>${x.name} (${g}g)</b><br><span class="muted">${Math.round(x.cal*f)} kkal • P:${(x.pro*f).toFixed(1)}g • K:${(x.carb*f).toFixed(1)}g • Fe:${(x.fe*f).toFixed(1)}mg</span></div><button onclick="addTkpiFood('${x.name}',${g})" class="btn btn-primary btn-sm">+ Log</button></div>`).join('');
+}
+function addTkpiFood(name, g) { const x = TKPI_DB.find(i => i.name === name); if (!x) return; const f = g / 100; S.extraFoods.push({ name: `${x.name} (${g}g)`, cal: Math.round(x.cal*f), pro: +(x.pro*f).toFixed(1), carb: +(x.carb*f).toFixed(1), fat: +(x.fat*f).toFixed(1), price: 2500 }); saveS(); renderAll(); toast(`${x.name} dicatat!`); }
+
+async function handleFoodPhoto(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    const img = document.getElementById('food-preview-img'); img.src = ev.target.result; img.style.display = 'block';
+    document.getElementById('food-preview-ph').style.display = 'none';
+    const box = document.getElementById('photo-ai-result'); box.textContent = 'Putri sedang menganalisis foto...';
+    const rep = await callNutriAI('Identifikasi makanan atau tabel nilai gizi kemasan pada foto ini, lalu estimasikan Kalori, Protein, Karbohidrat, dan Lemak per porsi secara ringkas.', ev.target.result.split(',')[1], f.type || 'image/jpeg');
+    box.textContent = rep;
+  };
+  r.readAsDataURL(f);
+}
+function quickPhotoLog(name, cal, pro, carb, fat, price) { S.extraFoods.push({ name: `[Scan] ${name}`, cal, pro, carb, fat, price }); saveS(); renderAll(); toast('Dicatat ke jurnal!'); }
+
+function renderSnackGuide() {
+  const m = getMetabolic(), now = getTodayNutrition();
+  const remCal = m.tCal - now.cal, remMoney = Math.round(S.profile.budget / 30.2) - now.cost;
+  const ok = remCal >= 200 && remMoney >= 2000;
+  document.getElementById('snack-guide-box').innerHTML = `
+    <div class="card" style="border-left:4px solid ${ok ? 'var(--primary)' : '#EA580C'};">
+      <span class="badge ${ok ? 'b-pri' : 'b-coral'}">PANDUAN JAJAN BANU &amp; PUTRI</span>
+      <h2 style="margin-top:4px;">${ok ? `Boleh Jajan! Tersisa ${remCal} kkal & Rp${remMoney.toLocaleString('id-ID')}` : 'Sebaiknya Tahan Jajan — Manfaatkan Stok Makanan Rumah'}</h2>
+      <p class="xs muted" style="margin-top:4px;">Waktu ideal jajan: <b>15.30–17.00 WIB</b> atau <b>30 menit setelah latihan</b>. Pilih telur rebus/gulung, tahu isi, pisang lokal, atau susu UHT.</p>
+    </div>
+  `;
+}
+
+// Workouts & Timer
+const WO_DATA = {
+  'Laki-laki': [
+    { d: 'Minggu', t: 'Full Rest & Timbang Pagi', ex: [{ n: 'Istirahat Total & Tidur 8 Jam', s: 'Seharian', yt: 'pentingnya rest day otot' }] },
+    { d: 'Senin', t: 'Upper Body & Bahu', ex: [{ n: 'Push-up / Incline Push-up', s: '4×12', yt: 'cara push up yang benar pemula' }, { n: 'Pike Push-up', s: '3×10', yt: 'tutorial pike push up' }] },
+    { d: 'Selasa', t: 'Lower Body & Kaki', ex: [{ n: 'Bodyweight Squat', s: '4×15', yt: 'cara squat yang benar pemula' }, { n: 'Calf Raises', s: '4×20', yt: 'cara calf raises di rumah' }] },
+    { d: 'Rabu', t: 'Tinggi Badan & Postur', ex: [{ n: 'Dead Hang (Gelantungan)', s: '3×30d', yt: 'cara dead hang meninggikan badan' }, { n: 'Cobra Stretch & Wall Angels', s: '3×30d', yt: 'peregangan meninggikan badan' }] },
+    { d: 'Kamis', t: 'Punggung & Core', ex: [{ n: 'Plank Core', s: '3×40d', yt: 'cara plank yang benar pemula' }] },
+    { d: 'Jumat', t: 'Full Body Superset', ex: [{ n: 'Squat + Push-up', s: '3×12', yt: 'olahraga full body di rumah' }] },
+    { d: 'Sabtu', t: 'Skipping & Mobilitas', ex: [{ n: 'Skipping / Lompat Tali', s: '3×1 mnt', yt: 'cara lompat tali pemula' }] }
+  ],
+  'Perempuan': [
+    { d: 'Minggu', t: 'Rest Day & Evaluasi', ex: [{ n: 'Istirahat & Air Hangat', s: 'Seharian', yt: 'tips pemulihan tubuh' }] },
+    { d: 'Senin', t: 'Full Body Toning', ex: [{ n: 'Wall / Knee Push-up', s: '3×12', yt: 'cara knee push up wanita' }, { n: 'Glute Bridge', s: '4×15', yt: 'tutorial glute bridge' }] },
+    { d: 'Selasa', t: 'Lower Body', ex: [{ n: 'Sumo Squat', s: '3×15', yt: 'tutorial sumo squat' }] },
+    { d: 'Rabu', t: 'Yoga Pereda Kram & Tinggi', ex: [{ n: 'Cat-Cow & Child Pose', s: '3×40d', yt: 'yoga meredakan nyeri haid' }, { n: 'Cobra Stretch', s: '3×25d', yt: 'peregangan meninggikan badan' }] },
+    { d: 'Kamis', t: 'Core & Postur', ex: [{ n: 'Wall Angels & Bird-Dog', s: '3×12', yt: 'cara wall angels postur' }] },
+    { d: 'Jumat', t: 'Full Body Light', ex: [{ n: 'Reverse Lunges', s: '3×10', yt: 'tutorial lunges wanita' }] },
+    { d: 'Sabtu', t: 'Peregangan Santai', ex: [{ n: 'Butterfly Stretch', s: '3×30d', yt: 'butterfly stretch pemula' }] }
+  ]
+};
+let woSec = 30, woInit = 30, woInt = null;
+function setWoT(s, l) { clearInterval(woInt); woInt = null; woSec = s; woInit = s; document.getElementById('wo-lbl').textContent = l; document.getElementById('wo-btn').textContent = 'Mulai'; document.getElementById('wo-clk').textContent = `00:${String(s).padStart(2,'0')}`; }
+function toggleWoT() { const b = document.getElementById('wo-btn'); if (woInt) { clearInterval(woInt); woInt = null; b.textContent = 'Lanjut'; } else { b.textContent = 'Jeda'; woInt = setInterval(() => { woSec--; document.getElementById('wo-clk').textContent = `${String(Math.floor(woSec/60)).padStart(2,'0')}:${String(woSec%60).padStart(2,'0')}`; if (woSec <= 0) { clearInterval(woInt); woInt = null; b.textContent = 'Mulai'; ringSound(); toast('Timer latihan selesai!'); } }, 1000); } }
+function resetWoT() { setWoT(woInit, 'Siap'); }
+function loadLocalVid(e) { const f = e.target.files[0]; if (!f) return; const v = document.getElementById('wo-vid'); v.src = URL.createObjectURL(f); v.style.display = 'block'; v.play(); }
+
+function renderOlahraga() {
+  const ov = document.getElementById('wo-g-ov').value, g = ov === 'profile' ? S.profile.gender : ov, list = WO_DATA[g] || WO_DATA['Laki-laki'];
+  document.getElementById('wo-days').innerHTML = list.map((x, i) => `<button onclick="selWoDay=${i};renderOlahraga();" class="btn ${selWoDay === i ? 'btn-primary' : 'btn-alt'} btn-sm" style="flex-shrink:0;">${x.d}</button>`).join('');
+  const cur = list[selWoDay];
+  document.getElementById('wo-list').innerHTML = `<h3>${cur.d}: ${cur.t}</h3>` + cur.ex.map((e, i) => {
+    const k = `${g}_${selWoDay}_${i}`, dn = !!S.woDone[k];
+    return `<div style="background:var(--surface-alt);padding:10px;border-radius:10px;" class="between"><div onclick="S.woDone['${k}']=!S.woDone['${k}'];saveS();renderOlahraga();" style="cursor:pointer;"><b>${dn ? '✓ ' : '○ '}${e.n}</b> <span class="badge b-pri">${e.s}</span></div><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.yt)}" target="_blank" rel="noopener" class="btn btn-yt btn-sm">YouTube.com</a></div>`;
+  }).join('');
+}
+
+// Academic & Recall
+function renderBelajar() {
+  document.getElementById('organ-chips').innerHTML = ORGAN_DATA.map(o => `<button onclick="selOrgan='${o.id}';renderBelajar();" class="chip ${selOrgan === o.id ? 'on' : ''}">${o.name}</button>`).join('');
+  const org = ORGAN_DATA.find(o => o.id === selOrgan) || ORGAN_DATA[0];
+  document.getElementById('organ-detail-box').innerHTML = `<div class="between"><h3>${org.name}</h3><button onclick="openGeminiWeb('Jelaskan fisiologi metabolisme dan kebutuhan zat gizi klinis organ ${org.name} untuk mahasiswa gizi.')" class="btn btn-soft btn-sm">Tanya Gemini Organ Ini</button></div><p class="xs"><b>Fungsi:</b> ${org.func}</p><p class="xs"><b>Zat Gizi Kunci:</b> ${org.nutrients}</p><p class="xs"><b>Sumber Pangan:</b> ${org.food}</p><p class="xs" style="color:var(--primary);"><b>Implikasi Klinik:</b> ${org.clinic}</p>`;
+  renderIbmTable();
+  document.getElementById('anat-steps').innerHTML = ANATOMY_STEPS.map(a => `<div style="background:var(--surface-alt);padding:10px;border-radius:10px;" class="xs">${a}</div>`).join('');
+  renderQuiz();
+}
+function renderIbmTable() {
+  const q = (document.getElementById('ibm-search')?.value || '').toLowerCase();
+  document.getElementById('ibm-tbody').innerHTML = TKPI_DB.filter(x => x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)).map(x => `<tr><td><b>${x.name}</b></td><td>${x.cat}</td><td>${x.bdd}%</td><td>${x.cal}</td><td>${x.pro}g</td><td>${x.fat}g</td><td>${x.carb}g</td><td>${x.fe}</td><td>${x.ca}</td></tr>`).join('');
+}
+function renderQuiz() {
+  const q = QUIZ_BANK[quizIdx % QUIZ_BANK.length];
+  document.getElementById('quiz-box').innerHTML = `<div class="bold sm">${q.q}</div><div class="grid-2">${q.opts.map((o, i) => `<button onclick="ansQuiz(${i})" class="btn btn-alt btn-sm" style="justify-content:flex-start;">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><div id="quiz-fb" class="xs muted"></div>`;
+}
+function ansQuiz(i) { const q = QUIZ_BANK[quizIdx % QUIZ_BANK.length]; document.getElementById('quiz-fb').innerHTML = i === q.ans ? `<b style="color:var(--primary);">Benar!</b> ${q.exp}` : `<b style="color:#E11D48;">Kurang tepat.</b> ${q.exp}`; }
+function nextQuiz() { quizIdx++; renderQuiz(); }
+
+function renderRecall() {
+  const sel = document.getElementById('rc-food-sel');
+  if (!sel.options.length) sel.innerHTML = TKPI_DB.map(x => `<option value="${x.name}">${x.name} (${x.cal} kkal/100g)</option>`).join('');
+  let tot = { cal: 0, pro: 0, fat: 0, carb: 0, fe: 0 };
+  document.getElementById('rc-tbody').innerHTML = S.recallList.map((it, idx) => {
+    const d = TKPI_DB.find(x => x.name === it.name) || TKPI_DB[0], f = it.gram / 100;
+    tot.cal += d.cal * f; tot.pro += d.pro * f; tot.fat += d.fat * f; tot.carb += d.carb * f; tot.fe += d.fe * f;
+    return `<tr><td><b>${it.name}</b></td><td>${it.gram}g</td><td>${Math.round(d.cal*f)}</td><td>${(d.pro*f).toFixed(1)}g</td><td>${(d.fat*f).toFixed(1)}g</td><td>${(d.carb*f).toFixed(1)}g</td><td>${(d.fe*f).toFixed(1)}</td><td><button onclick="S.recallList.splice(${idx},1);saveS();renderRecall();" class="btn btn-alt btn-sm">✕</button></td></tr>`;
+  }).join('');
+  const [aCal, aPro, aFat, aCarb, aFe] = (document.getElementById('rc-akg').value || '2650,65,75,430,9').split(',').map(Number);
+  const pct = (v, a) => Math.round((v / a) * 100);
+  document.getElementById('rc-akg-summary').innerHTML = `<b>Total Recall &amp; % AKG:</b> Energi: <b>${Math.round(tot.cal)} kkal (${pct(tot.cal,aCal)}%)</b> • Protein: <b>${tot.pro.toFixed(1)}g (${pct(tot.pro,aPro)}%)</b> • Lemak: <b>${tot.fat.toFixed(1)}g (${pct(tot.fat,aFat)}%)</b> • Karbo: <b>${tot.carb.toFixed(1)}g (${pct(tot.carb,aCarb)}%)</b> • Zat Besi: <b>${tot.fe.toFixed(1)}mg (${pct(tot.fe,aFe)}%)</b>`;
+}
+function addRecallItem() { S.recallList.push({ name: document.getElementById('rc-food-sel').value, gram: parseFloat(document.getElementById('rc-gram').value) || 100 }); saveS(); renderRecall(); }
+function exportRecallCSV() {
+  let csv = 'Bahan Pangan,Berat(g),Energi(kkal),Protein(g),Lemak(g),Karbo(g),Fe(mg)\n';
+  S.recallList.forEach(it => { const d = TKPI_DB.find(x => x.name === it.name) || TKPI_DB[0], f = it.gram / 100; csv += `"${it.name}",${it.gram},${Math.round(d.cal*f)},${(d.pro*f).toFixed(1)},${(d.fat*f).toFixed(1)},${(d.carb*f).toFixed(1)},${(d.fe*f).toFixed(1)}\n`; });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `FoodRecall_${todayStr}.csv`; a.click();
+}
+
+// Alarms & Calendar
+function pickAlarmAudio(e) { const f = e.target.files[0]; if (!f) return; document.getElementById('al-audio').src = URL.createObjectURL(f); document.getElementById('al-tone-lbl').textContent = `Audio File Manager: ${f.name}`; toast('Nada alarm lokal dimuat!'); }
+function ringSound(test = false) {
+  const el = document.getElementById('al-audio');
+  if (el && el.src) { el.currentTime = 0; el.play().catch(() => {}); return; }
+  try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 540; g.gain.value = 0.12; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.35); } catch (e) {}
+  if (test) toast('Tes bunyi alarm!');
+}
+function exportICS() {
+  const d = todayStr.replace(/-/g, '');
+  let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//NUTRI Banu Putri//ID\r\n';
+  S.alarms.filter(a => a.on).forEach(a => { const [h, m] = a.t.split(':'); ics += `BEGIN:VEVENT\r\nSUMMARY:${a.l}\r\nDTSTART:${d}T${h}${m}00\r\nDTEND:${d}T${h}${m}00\r\nRRULE:FREQ=DAILY\r\nEND:VEVENT\r\n`; });
+  ics += 'END:VCALENDAR';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `NUTRI_Kalender_${todayStr}.ics`; a.click();
+  toast('File .ics diunduh untuk Google Calendar!');
+}
+function nativeAlarm(t, msg) { const [h, m] = t.split(':').map(Number); window.location.href = `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${h};i.android.intent.extra.alarm.MINUTES=${m};S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(msg)};end`; }
+
+// Render All
+function renderAll() {
+  renderNav();
+  const p = S.profile, m = getMetabolic(), now = getTodayNutrition(), daily = Math.round(p.budget / 30.2);
+
+  // Dashboard
+  document.getElementById('nutri-greet').textContent = `Halo, ${p.name}! Banu & Putri siap menemanimu.`;
+  const calPct = Math.min(100, Math.round((now.cal / m.tCal) * 100));
+  document.getElementById('cal-ring').setAttribute('stroke-dasharray', `${calPct}, 100`);
+  document.getElementById('cal-ring-txt').textContent = `${calPct}%`;
+  document.getElementById('kpi-cal').textContent = `${now.cal} / ${m.tCal} kkal`;
+  document.getElementById('kpi-macro').textContent = `P:${now.pro}g K:${now.carb}g L:${now.fat}g`;
+
+  const bbSpan = Math.abs(p.bbGoal - p.bbStart) || 1;
+  const bbPct = Math.min(100, Math.max(0, Math.round((Math.abs(p.bbNow - p.bbStart) / bbSpan) * 100)));
+  document.getElementById('kpi-bmi').textContent = `IMT ${m.bmi} (${m.bmiCat})`;
+  document.getElementById('kpi-bb').textContent = `${p.bbStart} → ${p.bbNow} → ${p.bbGoal} kg`;
+  document.getElementById('kpi-bb-bar').style.width = `${bbPct}%`;
+  document.getElementById('kpi-ideal').textContent = `Ideal Broca: ${m.broca} kg`;
+
+  document.getElementById('kpi-money').textContent = `Sisa Rp${Math.max(0, daily - now.cost).toLocaleString('id-ID')}/hr`;
+  document.getElementById('kpi-budget-m').textContent = `Bulanan: Rp${p.budget.toLocaleString('id-ID')}`;
+  document.getElementById('w-cnt').textContent = S.water;
+
+  const ha = document.getElementById('haid-alert');
+  if (p.gender === 'Perempuan') { const hi = getHaidInfo(); ha.style.display = 'block'; document.getElementById('haid-alert-t').textContent = `Hari ke-${hi.day} Siklus • ${hi.phase}`; document.getElementById('haid-alert-d').textContent = hi.tip; } else ha.style.display = 'none';
+
+  document.getElementById('dash-meals').innerHTML = S.meals.map((ml, i) => `<div onclick="S.meals[${i}].done=!S.meals[${i}].done;saveS();renderAll();" style="background:var(--surface-alt);padding:8px 10px;border-radius:9px;cursor:pointer;" class="between xs"><span>${ml.done ? '✓ ' : '○ '}<b>${ml.title}</b> (${ml.t})</span><span>${ml.cal} kkal</span></div>`).join('');
+  document.getElementById('dash-sholat').innerHTML = S.sholat.map((s, i) => `<button onclick="S.sholat[${i}].d=!S.sholat[${i}].d;saveS();renderAll();" class="btn ${s.d ? 'btn-primary' : 'btn-alt'} btn-sm">${s.d ? '✓ ' : ''}${s.n}</button>`).join('');
+
+  // Makan
+  document.getElementById('m-freq').value = String(S.mealFreq);
+  document.getElementById('ing-chips').innerHTML = S.ings.map((x, i) => `<button onclick="S.ings[${i}].on=!S.ings[${i}].on;buildMeals(false);" class="chip ${x.on ? 'on' : ''}">${x.name}</button>`).join('');
+  document.getElementById('tool-chips').innerHTML = S.tools.map((x, i) => `<button onclick="S.tools[${i}].on=!S.tools[${i}].on;buildMeals(false);" class="chip ${x.on ? 'on' : ''}">${x.name}</button>`).join('');
+  document.getElementById('meals-grid').innerHTML = S.meals.map((ml, i) => `<div class="card stack-sm"><div class="between"><span class="badge b-pri">${ml.t} WIB</span><button onclick="S.meals[${i}].done=!S.meals[${i}].done;saveS();renderAll();" class="btn ${ml.done ? 'btn-primary' : 'btn-alt'} btn-sm">${ml.done ? 'Selesai ✓' : 'Tandai'}</button></div><h3>${ml.title}</h3><p class="xs muted">${ml.desc}</p><div class="between xs"><span><b>${ml.cal} kkal</b> • P:${ml.pro}g • K:${ml.carb}g • L:${ml.fat}g</span><b>Rp${ml.price.toLocaleString('id-ID')}</b></div></div>`).join('');
+  document.getElementById('ext-cnt').textContent = `${S.extraFoods.length} item`;
+  document.getElementById('ext-list').innerHTML = S.extraFoods.map((x, i) => `<div class="between xs" style="background:var(--surface-alt);padding:8px 10px;border-radius:9px;"><span><b>${x.name}</b> • ${x.cal} kkal • P:${x.pro}g</span><button onclick="S.extraFoods.splice(${i},1);saveS();renderAll();" class="btn btn-alt btn-sm">✕</button></div>`).join('');
+  document.getElementById('week-rot').innerHTML = S.weekRot.map(w => `<div class="xs" style="background:var(--surface-alt);padding:8px;border-radius:9px;"><b>${w.d}:</b> ${w.m}</div>`).join('');
+
+  // Olahraga, Haid, Alarm & Keuangan
+  renderOlahraga();
+  document.getElementById('hd-d').value = S.haid.last; document.getElementById('hd-c').value = S.haid.cycle; document.getElementById('hd-l').value = S.haid.len;
+  const hi = getHaidInfo(); document.getElementById('hd-box').innerHTML = `<b>Hari ke-${hi.day} Siklus — ${hi.phase}</b><p class="xs" style="margin-top:4px;">${hi.tip}</p>`;
+
+  document.getElementById('alarms-grid').innerHTML = [...S.alarms].sort((a, b) => a.t.localeCompare(b.t)).map(a => `<div class="card stack-sm"><div class="between"><div class="row"><input type="time" value="${a.t}" onchange="S.alarms.find(x=>x.id==='${a.id}').t=this.value;saveS();" style="width:auto;font-weight:800;"><div><div class="bold sm">${a.l}</div><span class="badge b-alt">${a.c}</span></div></div><button onclick="S.alarms.find(x=>x.id==='${a.id}').on=!S.alarms.find(x=>x.id==='${a.id}').on;saveS();renderAll();" class="switch ${a.on ? 'on' : ''}"></button></div><div class="row-wrap"><button onclick="nativeAlarm('${a.t}','${a.l}')" class="btn btn-soft btn-sm">Kirim Alarm HP</button><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(a.l)}" target="_blank" rel="noopener" class="btn btn-alt btn-sm">+ Google Calendar</a></div></div>`).join('');
+  document.getElementById('rem-list').innerHTML = S.rems.map((r, i) => `<div class="between xs" style="background:var(--surface-alt);padding:8px;border-radius:9px;"><span onclick="S.rems[${i}].d=!S.rems[${i}].d;saveS();renderAll();" style="cursor:pointer;">${r.d ? '☑ ' : '☐ '}${r.t}</span><button onclick="S.rems.splice(${i},1);saveS();renderAll();" class="btn btn-alt btn-sm">✕</button></div>`).join('');
+  document.getElementById('note-list').innerHTML = S.notes.map((n, i) => `<div style="background:var(--surface-alt);padding:10px;border-radius:10px;" class="stack-sm"><div class="between"><b>${n.title}</b><button onclick="S.notes.splice(${i},1);saveS();renderAll();" class="btn btn-alt btn-sm">✕</button></div><p class="xs muted" style="white-space:pre-line;">${n.body}</p></div>`).join('');
+
+  let exp = 0, inc = 0; S.txs.forEach(x => x.tp === 'expense' ? exp += x.am : inc += x.am);
+  document.getElementById('fn-b').textContent = `Rp${p.budget.toLocaleString('id-ID')}`;
+  document.getElementById('fn-d').textContent = `Batas Rp${daily.toLocaleString('id-ID')}/hr`;
+  document.getElementById('fn-e').textContent = `Rp${exp.toLocaleString('id-ID')}`;
+  document.getElementById('fn-s').textContent = `Rp${(p.budget + inc - exp).toLocaleString('id-ID')}`;
+  document.getElementById('tx-list').innerHTML = S.txs.map(x => `<div class="between xs" style="background:var(--surface-alt);padding:8px 10px;border-radius:9px;"><span>${x.ds} (${x.dt})</span><b>${x.tp === 'expense' ? '-' : '+'}Rp${x.am.toLocaleString('id-ID')}</b></div>`).join('');
+
+  // Belajar & Progress
+  renderBelajar(); renderRecall();
+  document.getElementById('ci-d').value = todayStr; document.getElementById('ci-b').value = p.bbNow; document.getElementById('ci-t').value = p.tbNow;
+  document.getElementById('ci-tbody').innerHTML = S.checkins.map((c, i) => { const prev = i > 0 ? S.checkins[i - 1].b : p.bbStart; return `<tr><td><b>${c.l}</b> (${c.d})</td><td>${c.b} kg</td><td>${c.t} cm</td><td>${(c.b - prev >= 0 ? '+' : '') + (c.b - prev).toFixed(1)} kg</td><td>${c.n || '-'}</td></tr>`; }).join('');
+  let sc = 100, errs = [];
+  if (p.goal === 'bulking' && p.bbGoal <= p.bbNow) { sc -= 20; errs.push('Tujuan Menambah BB tetapi BB Target <= BB Sekarang.'); }
+  if (now.cal < m.tCal * 0.5) { sc -= 10; errs.push(`Asupan (${now.cal} kkal) masih di bawah target (${m.tCal} kkal).`); }
+  document.getElementById('ev-sc').textContent = `${sc}%`;
+  document.getElementById('ev-p').textContent = errs.length ? errs.join(' • ') : 'Semua perhitungan BMR, TDEE, makronutrien & anggaran selaras!';
+  drawChart();
+
+  // Profil
+  document.getElementById('ideal-summary-card').innerHTML = `<div class="between"><h3>Cek Badan Ideal &amp; Kebutuhan Harian (${p.name})</h3><span class="badge b-pri">IMT: ${m.bmi} (${m.bmiCat})</span></div><div class="grid-4 xs"><div style="background:var(--surface-alt);padding:9px;border-radius:9px;">BB Ideal Broca<br><b>${m.broca} kg</b></div><div style="background:var(--surface-alt);padding:9px;border-radius:9px;">Rentang Sehat<br><b>${m.minH}–${m.maxH} kg</b></div><div style="background:var(--surface-alt);padding:9px;border-radius:9px;">BMR / TDEE<br><b>${m.bmr} / ${m.tdee} kkal</b></div><div style="background:var(--surface-alt);padding:9px;border-radius:9px;">Target Harian<br><b>${m.tCal} kkal (${m.tPro}g P)</b></div></div>`;
+  document.getElementById('pf-name').value = p.name; document.getElementById('pf-gender').value = p.gender; document.getElementById('pf-age').value = p.age;
+  document.getElementById('pf-goal').value = p.goal; document.getElementById('pf-act').value = String(p.act); document.getElementById('pf-budget').value = p.budget;
+  document.getElementById('pf-bbs').value = p.bbStart; document.getElementById('pf-bbn').value = p.bbNow; document.getElementById('pf-bbg').value = p.bbGoal;
+  document.getElementById('pf-tbs').value = p.tbStart; document.getElementById('pf-tbn').value = p.tbNow; document.getElementById('pf-tbg').value = p.tbGoal;
+  document.getElementById('pf-key').value = p.apiKey || '';
+}
+
+function drawChart() {
+  const c = document.getElementById('pg-canvas'); if (!c) return;
+  const r = c.parentElement.getBoundingClientRect(); if (!r.width) return;
+  c.width = r.width; c.height = r.height;
+  const ctx = c.getContext('2d'), pts = S.checkins.length >= 2 ? S.checkins : [{ l: 'Awal', b: S.profile.bbStart }, { l: 'Sekarang', b: S.profile.bbNow }, { l: 'Target', b: S.profile.bbGoal }];
+  const vals = pts.map(x => x.b), min = Math.min(...vals) - 1, max = Math.max(...vals) + 1;
+  ctx.strokeStyle = S.theme || '#0D9488'; ctx.lineWidth = 3; ctx.beginPath();
+  pts.forEach((pt, i) => { const x = 35 + (i / (pts.length - 1 || 1)) * (r.width - 70), y = r.height - 25 - ((pt.b - min) / (max - min || 1)) * (r.height - 50); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); ctx.fillStyle = '#64748B'; ctx.font = '11px sans-serif'; ctx.fillText(`${pt.b}kg`, x - 12, y - 8); });
+  ctx.stroke();
+}
+
+// Helpers
+function addWater(d) { S.water = Math.max(0, S.water + d); saveS(); renderAll(); }
+function resetToday() { S.meals.forEach(x => x.done = false); S.sholat.forEach(x => x.d = false); S.extraFoods = []; S.water = 0; saveS(); renderAll(); }
+function addManualFood(e) { e.preventDefault(); S.extraFoods.push({ name: document.getElementById('mf-n').value, cal: Number(document.getElementById('mf-c').value), price: Number(document.getElementById('mf-p').value), pro: Number(document.getElementById('mf-pr').value), carb: Number(document.getElementById('mf-cb').value), fat: Number(document.getElementById('mf-ft').value) }); closeModal('modal-food'); saveS(); renderAll(); }
+function addAlarm(e) { e.preventDefault(); S.alarms.push({ id: 'a' + Date.now(), l: document.getElementById('al-l').value, t: document.getElementById('al-t').value, c: document.getElementById('al-c').value, on: true }); closeModal('modal-alarm'); saveS(); renderAll(); }
+function stopRing() { document.getElementById('al-audio')?.pause(); closeModal('modal-ring'); }
+function addQuickRem() { S.rems.unshift({ t: `Target disiplin makan & latihan (${todayStr})`, d: false }); saveS(); renderAll(); }
+function addQuickNote() { S.notes.unshift({ title: 'Catatan Baru', body: 'Tulis catatan diet atau kuliah gizi klinik di sini.' }); saveS(); renderAll(); }
+function addTx(e) { e.preventDefault(); S.txs.unshift({ tp: document.getElementById('tx-tp').value, ds: document.getElementById('tx-ds').value, am: Number(document.getElementById('tx-am').value), dt: todayStr }); closeModal('modal-tx'); saveS(); renderAll(); }
+function syncMealCost() { const n = getTodayNutrition(); if (!n.cost) return; S.txs.unshift({ tp: 'expense', ds: `Makan Harian (${n.cal} kkal)`, am: n.cost, dt: todayStr }); saveS(); renderAll(); }
+function saveHaid() { S.haid = { last: document.getElementById('hd-d').value, cycle: Number(document.getElementById('hd-c').value) || 28, len: Number(document.getElementById('hd-l').value) || 5 }; saveS(); renderAll(); }
+function addCheckin(e) { e.preventDefault(); const b = parseFloat(document.getElementById('ci-b').value), t = parseFloat(document.getElementById('ci-t').value); S.checkins.push({ l: document.getElementById('ci-l').value, d: document.getElementById('ci-d').value, b, t, n: document.getElementById('ci-n').value }); S.profile.bbNow = b; S.profile.tbNow = t; closeModal('modal-ci'); saveS(); renderAll(); }
+function saveProfile(e) { e.preventDefault(); Object.assign(S.profile, { name: document.getElementById('pf-name').value, gender: document.getElementById('pf-gender').value, age: Number(document.getElementById('pf-age').value), goal: document.getElementById('pf-goal').value, act: parseFloat(document.getElementById('pf-act').value), budget: Number(document.getElementById('pf-budget').value), bbStart: parseFloat(document.getElementById('pf-bbs').value), bbNow: parseFloat(document.getElementById('pf-bbn').value), bbGoal: parseFloat(document.getElementById('pf-bbg').value), tbStart: parseFloat(document.getElementById('pf-tbs').value), tbNow: parseFloat(document.getElementById('pf-tbn').value), tbGoal: parseFloat(document.getElementById('pf-tbg').value), apiKey: document.getElementById('pf-key').value.trim() }); buildMeals(false, true); saveS(); renderAll(); toast('Profil & API Key disimpan!'); }
+function openGoogleIdeal() { const m = getMetabolic(); window.open(`https://www.google.com/search?q=${encodeURIComponent(`berat badan ideal tinggi ${S.profile.tbNow} cm berat ${S.profile.bbNow} kg IMT ${m.bmi}`)}`, '_blank', 'noopener'); }
+function setThemeColor(hex) { S.theme = hex; document.documentElement.style.setProperty('--primary', hex); document.documentElement.style.setProperty('--primary-dark', hex); document.documentElement.style.setProperty('--primary-soft', hex + '1F'); saveS(); }
+function toggleDark() { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('nutri_dark', d ? '1' : '0'); }
+function exportAllCSV() { let c = 'Checkpoint,Tanggal,Berat(kg),Tinggi(cm)\n'; S.checkins.forEach(x => c += `${x.l},${x.d},${x.b},${x.t}\n`); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/csv' })); a.download = `Progress_${todayStr}.csv`; a.click(); }
+function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = `NUTRI_Backup_${todayStr}.json`; a.click(); }
+
+function askQuick(q) { document.getElementById('chat-in').value = q; submitChat(new Event('submit')); }
+async function submitChat(e) { e.preventDefault(); const i = document.getElementById('chat-in'), q = i.value.trim(); if (!q) return; i.value = ''; addBubble('u', q); const rep = await callNutriAI(q); addBubble('b', rep); }
+function addBubble(r, txt) {
+  const f = document.getElementById('chat-feed'), d = document.createElement('div');
+  d.style.cssText = r === 'u' ? 'align-self:flex-end;background:var(--primary);color:#fff;padding:9px 12px;border-radius:14px 14px 3px 14px;max-width:82%;font-size:0.81rem;' : 'align-self:flex-start;background:var(--surface-alt);color:var(--text);padding:9px 12px;border-radius:14px 14px 14px 3px;max-width:86%;font-size:0.81rem;white-space:pre-line;';
+  d.textContent = txt; f.appendChild(d); f.scrollTop = f.scrollHeight;
+}
+
+function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+function toast(m) { const b = document.getElementById('toast'), d = document.createElement('div'); d.className = 'toast-msg'; d.textContent = m; b.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+let lastMin = '';
+function tick() {
+  const now = new Date(), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss} WIB`;
+  const on = navigator.onLine && !!(S.profile.apiKey || '').trim();
+  document.getElementById('net-mob').textContent = on ? '🟢 Gemini Live' : navigator.onLine ? '🟡 Online (No Key)' : '🟠 Offline';
+
+  const en = S.alarms.filter(a => a.on);
+  if (en.length) {
+    const curS = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    let best = null, minD = Infinity;
+    en.forEach(a => { const [ah, am] = a.t.split(':').map(Number); let d = (ah * 3600 + am * 60) - curS; if (d < 0) d += 86400; if (d < minD) { minD = d; best = a; } });
+    if (best) { document.getElementById('nxt-title').textContent = best.l; document.getElementById('nxt-sub').textContent = `${best.t} WIB • ${best.c}`; document.getElementById('nxt-cd').textContent = `${Math.floor(minD / 3600)}j ${Math.floor((minD % 3600) / 60)}m`; }
+  }
+  const hm = `${hh}:${mm}`;
+  if (hm !== lastMin) { const hit = en.find(a => a.t === hm); if (hit) { lastMin = hm; document.getElementById('rg-cat').textContent = hit.c; document.getElementById('rg-title').textContent = hit.l; document.getElementById('rg-time').textContent = `${hit.t} WIB`; openModal('modal-ring'); ringSound(); } }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadS();
+  setThemeColor(S.theme || '#0D9488');
+  if (!S.onboarded) openModal('ob-modal');
+  else if (!S.meals.length) buildMeals(false, true);
+  renderAll();
+  addBubble('b', `[Banu & Putri]: Halo ${S.profile.name}! Kami berdua siap membantumu mengatur pola makan, latihan peninggi & penambah/penurun berat badan, serta materi belajar gizi klinik.`);
+  tick();
+  setInterval(tick, 1000);
+});
+</script>
+</body>
+</html>
